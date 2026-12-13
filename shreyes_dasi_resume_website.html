@@ -194,7 +194,12 @@
   <section id="contact">
     <div class="section-head"><h2>Let's work together</h2><span class="section-note">Get in touch</span></div>
     <div class="contact-layout">
-      <form class="contact-form" id="contactForm">
+      <form
+        class="contact-form"
+        id="contactForm"
+        action="https://formspree.io/f/moewddrb"
+        method="POST"
+      
         <label for="contactName">Name</label>
         <input id="contactName" name="name" type="text" placeholder="Your name" required>
         <label for="contactEmail">Email</label>
@@ -204,7 +209,7 @@
         <label for="contactMessage">Message</label>
         <textarea id="contactMessage" name="message" rows="5" placeholder="Write your message..." required></textarea>
         <button class="send-button" type="submit">Send Message <span aria-hidden="true">↗</span></button>
-        <p class="form-note" id="formNote">This form opens your email app with the message ready to send.</p>
+        <p class="form-note" id="formNote">Your message will be sent securely through our contact form.</p>
       </form>
       <div class="contact-details">
         <p class="contact-intro">I'm always glad to connect about school, finance, music, student organizations, and collaborative projects. Whether you have a question or an opportunity to share, feel free to reach out.</p>
@@ -231,19 +236,6 @@
 <footer><div class="wrap">© 2026 Shreyes Dasi · Student resume & portfolio</div></footer>
 
 <script>
-  // Contact form: create a pre-filled email because this static site has no form backend.
-  document.getElementById("contactForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-    const form = new FormData(this);
-    const name = form.get("name").trim();
-    const email = form.get("email").trim();
-    const subject = form.get("subject").trim();
-    const message = form.get("message").trim();
-    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    const mailto = `mailto:shreyesdasi@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    document.getElementById("formNote").textContent = "Your email app should open with the message filled in. Review it and press Send.";
-    window.location.href = mailto;
-  });
 
   // Sticky header styling and active section indicator.
   const header = document.querySelector("header");
