@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shreyes Dasi — student resume and portfolio.">
+  <title>Shreyes Dasi | Resume & Portfolio</title>
+  <style>
+    :root {
+      --bg:#0b1020; --panel:#121a2d; --panel2:#172239; --text:#edf2ff;
+      --muted:#a9b6cf; --line:rgba(190,207,238,.16); --accent:#82aaff;
+      --accent2:#9be7d5; --max:1080px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1a2c4b 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit}
+    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    header{position:sticky;top:0;z-index:1000;padding:16px 0;border-bottom:1px solid var(--line);background:rgba(11,16,32,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{font-weight:850;letter-spacing:-.04em;text-decoration:none}
+    .navlinks{display:flex;flex-wrap:wrap;gap:22px}
+    .navlinks a{color:var(--muted);text-decoration:none;font-size:.92rem}
+    .navlinks a:hover{color:var(--text)}
+    .hero{padding:90px 0 76px;display:grid;grid-template-columns:1.4fr .6fr;gap:50px;align-items:center}
+    .eyebrow{color:var(--accent2);text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:800}
+    h1{font-size:clamp(3rem,7vw,5.8rem);line-height:.98;letter-spacing:-.07em;margin:18px 0 24px}
+    .intro{max-width:670px;color:var(--muted);font-size:1.15rem}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+    .btn{display:inline-block;padding:11px 17px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--line)}
+    .btn.primary{color:#09111f;background:var(--accent);border-color:var(--accent)}
+    .hero-card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(130,170,255,.15),rgba(155,231,213,.06));padding:28px;border-radius:24px}
+    .initials{width:74px;height:74px;display:grid;place-items:center;border-radius:22px;background:var(--accent);color:#09111f;font-size:1.7rem;font-weight:900;margin-bottom:22px}
+    .hero-card p{color:var(--muted);margin:7px 0}
+    section{padding:62px 0;border-top:1px solid var(--line)}
+    .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:28px}
+    h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.05em;margin:0}
+    .section-note{color:var(--muted);font-size:.9rem}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:23px}
+    .card h3{margin:0 0 5px;font-size:1.12rem}
+    .meta{color:var(--accent2);font-size:.86rem;font-weight:700;margin-bottom:12px}
+    .card p,.card li{color:var(--muted)}
+    .card ul{padding-left:19px;margin-bottom:0}
+    .wide{grid-column:1/-1}
+    .skills{display:flex;flex-wrap:wrap;gap:10px}
+    .tag{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:.92rem}
+    .contact{display:flex;flex-wrap:wrap;gap:14px 28px;color:var(--muted)}
+    .contact a{color:var(--accent);text-decoration:none}
+    footer{padding:30px 0 42px;color:var(--muted);font-size:.85rem}
+
+    .contact-layout{display:grid;grid-template-columns:1.12fr .88fr;gap:42px;align-items:stretch}
+    .contact-form{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column}
+    .contact-form label{color:var(--muted);font-size:.88rem;font-weight:650;margin:4px 0 8px}
+    .contact-form input,.contact-form textarea{width:100%;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:10px 0 13px;margin-bottom:20px;font:inherit;outline:none;resize:vertical;border-radius:0}
+    .contact-form input:focus,.contact-form textarea:focus{border-bottom-color:var(--accent)}
+    .contact-form input::placeholder,.contact-form textarea::placeholder{color:#71809b}
+    .send-button{align-self:flex-start;border:0;border-radius:999px;background:#f4f6fb;color:#101522;padding:12px 22px;font:inherit;font-weight:750;cursor:pointer;transition:transform .2s,background .2s}
+    .send-button:hover{transform:translateY(-2px);background:var(--accent)}
+    .form-note{color:var(--muted);font-size:.78rem;margin:13px 0 0}
+    .contact-details{padding:4px 0;display:flex;flex-direction:column;gap:23px}
+    .contact-intro{color:var(--muted);margin:0 0 4px;max-width:470px}
+    .detail-row{display:flex;align-items:center;gap:15px}
+    .detail-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.04);font-size:1.25rem}
+    .detail-row div{display:flex;flex-direction:column;gap:2px}
+    .detail-label{color:var(--muted);font-size:.84rem}
+    .detail-row a,.detail-row strong{font-weight:650;text-decoration:none;color:var(--text);overflow-wrap:anywhere}
+    .detail-row a:hover,.direct-card a:hover{color:var(--accent)}
+    .direct-card{margin-top:auto;padding:23px 25px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:8px}
+    .direct-card a{font-weight:750;text-decoration:none}
+    /* Interactive sticky navigation */
+    header{transition:background .25s ease,box-shadow .25s ease}
+    header.scrolled{background:rgba(11,16,32,.96);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+    .navlinks a{position:relative;transition:color .2s ease}
+    .navlinks a::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:2px;background:var(--accent);transition:right .2s ease}
+    .navlinks a:hover::after,.navlinks a.active::after{right:0}
+    .navlinks a.active{color:var(--text)}
+    section[id]{scroll-margin-top:90px}
+
+    @media(max-width:760px){.hero{grid-template-columns:1fr;padding:65px 0 55px;gap:30px}.hero-card{max-width:440px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.contact-layout{grid-template-columns:1fr;gap:28px}.contact-form{padding:22px}section{padding:48px 0}}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Main navigation">
+  <a class="brand" href="#top">SHREYES DASI</a>
+  <div class="navlinks"><a href="#about">About</a><a href="#education">Education</a><a href="#honors">Honors</a><a href="#activities">Activities</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
+</nav></div></header>
+<main id="top"><div class="wrap">
+  <section class="hero" style="border:0">
+    <div>
+      <div class="eyebrow">Student · Finance · Music · Leadership</div>
+      <h1>Shreyes<br>Dasi<span style="color:var(--accent)">.</span></h1>
+      <p class="intro">Rouse High School student interested in finance, analytical problem-solving, music, and leadership. I pursue opportunities to challenge myself through academic competitions, student organizations, and collaborative projects.</p>
+      <div class="actions"><a class="btn primary" href="#honors">View achievements</a><a class="btn" href="mailto:shreyesdasi@gmail.com">Email me</a></div>
+    </div>
+    <aside class="hero-card">
+      <div class="initials">SD</div>
+      <div class="eyebrow">Education</div>
+      <h3>Rouse High School</h3>
+      <p>Leander, Texas</p>
+      <p>Class of 2029</p>
+      <p>Finance · Trombone · Academic competitions</p>
+    </aside>
+  </section>
+
+  <section id="about">
+    <div class="section-head"><h2>About me</h2><span class="section-note">Student profile</span></div>
+    <div class="card">
+      <p>I am a student at Rouse High School building experience across finance, academic competitions, music, and student leadership. I enjoy researching complex topics, developing and presenting ideas, and working toward measurable goals.</p>
+      <p>My interests include financial markets and analysis, competitive music, and opportunities to contribute to school organizations and collaborative projects.</p>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="section-head"><h2>Education</h2><span class="section-note">Academic background</span></div>
+    <div class="grid">
+      <article class="card wide">
+        <h3>Rouse High School</h3><div class="meta">Leander, Texas · Class of 2029</div>
+        <ul>
+          <li>Unweighted GPA: 4.0</li>
+          <li>AP Human Geography completed in 9th grade</li>
+          <li>13 additional AP courses planned</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="honors">
+    <div class="section-head"><h2>Competitions & honors</h2><span class="section-note">Selected achievements</span></div>
+    <div class="grid">
+      <article class="card">
+        <h3>Telugu Maatlaata — National Spelling Bee</h3><div class="meta">National Qualifier · August 2025</div>
+        <p>Qualified for the national competition among approximately 35 competitors from around the world in the Telugu-language spelling bee.</p>
+      </article>
+      <article class="card">
+        <h3>Telugu Maatlaata — Regional Speech</h3><div class="meta">Regional Champion · Spring 2025</div>
+        <p>Placed first regionally and advanced to the national qualifier round, demonstrating Telugu oratory and persuasive speaking.</p>
+      </article>
+      <article class="card">
+        <h3>Young Investors Society / GYIS Stock Pitch</h3><div class="meta">National Qualifier & Finalist · 2026</div>
+        <p>Qualified for the GYIS finals and prepared a researched stock pitch supported by financial modeling.</p>
+      </article>
+      <article class="card">
+        <h3>YIS Finance Knowledge Bowl</h3><div class="meta">Competitor · 2026</div>
+        <p>Competed in a finance knowledge event covering areas including equities, fixed income, and portfolio theory.</p>
+      </article>
+      <article class="card">
+        <h3>Stiles Math Olympiad</h3><div class="meta">Top 5 School Finish · 2024–2025</div>
+        <p>Finished among the top five participants from the school in the middle-school Math Olympiad competition.</p>
+      </article>
+      <article class="card">
+        <h3>Region 32 District Band — Trombone</h3><div class="meta">District Band Member · 2024</div>
+        <p>Selected for District Band through a competitive audition process.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="activities">
+    <div class="section-head"><h2>Leadership & activities</h2><span class="section-note">School involvement</span></div>
+    <div class="grid">
+      <article class="card">
+        <h3>Rouse High School Band</h3><div class="meta">Trombone · 2025–Present</div>
+        <p>Member of the Rouse High School trombone section; working toward Region Band qualification and All-State selection.</p>
+      </article>
+      <article class="card">
+        <h3>Stiles Middle School Band</h3><div class="meta">Trombone Section Leader · 2024–2025</div>
+        <p>Selected as trombone section leader; scheduled section events, mentored peers, and helped maintain section discipline and performance standards.</p>
+      </article>
+      <article class="card">
+        <h3>Young Investors Society (YIS)</h3><div class="meta">Member · 2025–Present</div>
+        <p>Completed YIS coursework and curriculum modules; participated in the GYIS finals process and Finance Knowledge Bowl; finalist for VP of Competitions.</p>
+      </article>
+      <article class="card">
+        <h3>DECA — Rouse High School</h3><div class="meta">Member · 2025–Present</div>
+        <p>Competing in Financial Operations Research, developing case analysis and role-play skills; participated in preliminary competition.</p>
+      </article>
+      <article class="card">
+        <h3>Rouse Chess Club</h3><div class="meta">Member · 2025–Present</div>
+        <p>Active club participant; earned second runner-up at an in-school tournament.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head"><h2>Skills & interests</h2><span class="section-note">Areas of experience</span></div>
+    <div class="grid">
+      <article class="card"><h3>Finance & analysis</h3><div class="skills"><span class="tag">DCF modeling</span><span class="tag">Equity research</span><span class="tag">Portfolio analysis</span><span class="tag">Financial statement analysis</span></div></article>
+      <article class="card"><h3>Technology</h3><div class="skills"><span class="tag">Microsoft Excel</span><span class="tag">Financial modeling</span><span class="tag">Python (in progress)</span></div></article>
+      <article class="card"><h3>Languages</h3><div class="skills"><span class="tag">English — Native</span><span class="tag">Telugu — Fluent</span></div></article>
+      <article class="card"><h3>Music & other interests</h3><div class="skills"><span class="tag">Trombone</span><span class="tag">Band</span><span class="tag">Chess</span><span class="tag">Football</span></div></article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="section-head"><h2>Let's work together</h2><span class="section-note">Get in touch</span></div>
+    <div class="contact-layout">
+      <form class="contact-form" id="contactForm">
+        <label for="contactName">Name</label>
+        <input id="contactName" name="name" type="text" placeholder="Your name" required>
+        <label for="contactEmail">Email</label>
+        <input id="contactEmail" name="email" type="email" placeholder="you@example.com" required>
+        <label for="contactSubject">Subject</label>
+        <input id="contactSubject" name="subject" type="text" placeholder="What would you like to discuss?" required>
+        <label for="contactMessage">Message</label>
+        <textarea id="contactMessage" name="message" rows="5" placeholder="Write your message..." required></textarea>
+        <button class="send-button" type="submit">Send Message <span aria-hidden="true">↗</span></button>
+        <p class="form-note" id="formNote">This form opens your email app with the message ready to send.</p>
+      </form>
+      <div class="contact-details">
+        <p class="contact-intro">I'm always glad to connect about school, finance, music, student organizations, and collaborative projects. Whether you have a question or an opportunity to share, feel free to reach out.</p>
+        <div class="detail-row">
+          <span class="detail-icon" aria-hidden="true">✉</span>
+          <div><span class="detail-label">Email</span><a href="mailto:shreyesdasi@gmail.com">shreyesdasi@gmail.com</a></div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon" aria-hidden="true">⌖</span>
+          <div><span class="detail-label">Location</span><strong>Leander, Texas</strong></div>
+        </div>
+        <div class="detail-row">
+          <span class="detail-icon" aria-hidden="true">◷</span>
+          <div><span class="detail-label">Focus</span><strong>Student projects, finance & music</strong></div>
+        </div>
+        <div class="direct-card">
+          <span class="detail-label">Prefer a direct message?</span>
+          <a href="mailto:shreyesdasi@gmail.com?subject=Hello%20Shreyes">Email me directly <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div></main>
+<footer><div class="wrap">© 2026 Shreyes Dasi · Student resume & portfolio</div></footer>
+
+<script>
+  // Contact form: create a pre-filled email because this static site has no form backend.
+  document.getElementById("contactForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const form = new FormData(this);
+    const name = form.get("name").trim();
+    const email = form.get("email").trim();
+    const subject = form.get("subject").trim();
+    const message = form.get("message").trim();
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    const mailto = `mailto:shreyesdasi@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    document.getElementById("formNote").textContent = "Your email app should open with the message filled in. Review it and press Send.";
+    window.location.href = mailto;
+  });
+
+  // Sticky header styling and active section indicator.
+  const header = document.querySelector("header");
+  const navAnchors = [...document.querySelectorAll(".navlinks a")];
+  const sections = navAnchors.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  function updateHeader() {
+    header.classList.toggle("scrolled", window.scrollY > 12);
+    let current = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= 140) current = section;
+    }
+    navAnchors.forEach(link => link.classList.toggle("active", current && link.getAttribute("href") === `#${current.id}`));
+  }
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  window.addEventListener("load", updateHeader);
+  navAnchors.forEach(link => link.addEventListener("click", () => {
+    navAnchors.forEach(item => item.classList.remove("active"));
+    link.classList.add("active");
+  }));
+</script>
+
+</body>
+</html>
