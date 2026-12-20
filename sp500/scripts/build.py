@@ -56,7 +56,7 @@ def make_fundamentals() -> tuple[list[list[Any]], str]:
         rows.append([
             (constituent.get("Symbol") or source.get("Symbol") or "").strip().replace("-", "."),
             (constituent.get("Security") or source.get("Name") or "").strip(),
-            (constituent.get("Sector") or source.get("Sector") or "").strip(),
+            (constituent.get("GICS Sector") or source.get("Sector") or "").strip(),
             revenue,
             number(source.get("Operating Income"), True),
             net_income,
