@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>S&amp;P 500 ranked by your formula</title>
+<meta name="claude:search" content="A stock screener and ranking tool for all S&amp;P 500 companies. Build a custom score with weight sliders, screens and scoring options, sort the table by any column, and open a page per company with a discounted cash flow (DCF) valuation, sensitivity table and score breakdown. Similar to a factor-model spreadsheet or Finviz-style screener.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#15212b; --mute:#5d6b77; --line:#d9dfe4;
+  --accent:#0d6b62; --accent-soft:#d6ece8; --pos:#12794a; --neg:#b3312b; --posbg:#dcf1e5; --negbg:#f6dcda;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#10171d;--panel:#18222b;--ink:#e6ecf1;--mute:#93a2af;--line:#2b3945;--accent:#4fc2b5;--accent-soft:#17352f;--pos:#5fd39a;--neg:#f08a82;--posbg:#16382a;--negbg:#432522}
+}
+:root[data-theme="dark"]{--bg:#10171d;--panel:#18222b;--ink:#e6ecf1;--mute:#93a2af;--line:#2b3945;--accent:#4fc2b5;--accent-soft:#17352f;--pos:#5fd39a;--neg:#f08a82;--posbg:#16382a;--negbg:#432522}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+header{padding:28px clamp(16px,4vw,40px) 8px;max-width:1500px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;max-width:66ch;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:350px 1fr;gap:20px;max-width:1500px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 30px;align-items:start}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 16px 16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;padding:2px 0}
+.group{margin-top:12px}
+.group-title{color:var(--mute);font-size:13px;margin-bottom:4px}
+.slider{margin:7px 0}
+.slider label{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
+.rt{display:flex;align-items:center;gap:6px}
+.slider output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;min-width:34px;text-align:right}
+.slider.off{opacity:.45}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0}
+button,select,input[type=search],input[type=number],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent-soft);border-color:var(--accent)}
+button.dir{font-size:11px;padding:1px 6px;color:var(--mute)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.presets,.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.formula{margin:12px 0 0;padding:10px 12px;background:var(--accent-soft);border-radius:6px;font-size:13px}
+.hint{color:var(--mute);font-size:13px;margin:6px 0}
+.gate{display:flex;gap:6px;align-items:center;margin:6px 0}
+.gate select{flex:1;min-width:0}.gate input{width:72px}.gate .suf{color:var(--mute);width:14px}
+textarea{width:100%;height:80px;font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.tools input{flex:1;min-width:180px}
+.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:78vh}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);z-index:2;padding:0}
+th button{border:0;background:none;color:var(--mute);font-weight:500;font-size:13px;padding:10px 12px;width:100%;text-align:right;border-radius:0}
+th button:hover{color:var(--ink)}
+th[aria-sort] button{color:var(--ink)}
+th button i{font-style:normal;font-size:9px;margin-left:4px;display:inline-block;width:9px}
+th.txt button,td.txt{text-align:left}
+td{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--accent-soft)}
+th:nth-child(1),td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--panel);width:52px;min-width:52px}
+th:nth-child(2),td:nth-child(2){position:sticky;left:52px;z-index:1;background:var(--panel);box-shadow:1px 0 0 var(--line)}
+th:nth-child(1),th:nth-child(2){z-index:3}
+tbody tr:hover td:nth-child(-n+2){background:var(--accent-soft)}
+.rk{color:var(--mute)}
+.co a{font-weight:600;text-decoration:none;color:var(--ink)}
+.co a:hover{text-decoration:underline}
+.co span{color:var(--mute);margin-left:6px;font-size:13px}
+.sec{color:var(--mute);font-size:13px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.score{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:120px}
+.score i{display:block;height:8px;border-radius:4px;background:var(--accent);opacity:.85}
+.score em{font-style:normal;font-weight:600;width:28px;text-align:right}
+.na{color:var(--mute)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+.more{margin:14px auto 0;display:block}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.note{max-width:1500px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 36px;color:var(--mute);font-size:13px}
+.note p{max-width:95ch;margin:6px 0}
+/* company page */
+#co{max-width:1100px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 20px}
+.back{display:inline-block;margin-bottom:14px;text-decoration:none}
+.chead{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap}
+#co h2{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0}
+.sub{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);margin:8px 0 0;font-size:14px}
+.big{text-align:right}.big b{display:block;font:400 56px/1 "Instrument Serif",Georgia,serif;color:var(--accent)}.big span{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:16px}
+.card h3{margin:0 0 10px;font-size:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px;margin:0}
+.facts dt{color:var(--mute);font-size:13px}.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 22px;margin-bottom:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:12px 0}
+.res div span{display:block;color:var(--mute);font-size:13px}
+.res div b{font:400 32px/1.1 "Instrument Serif",Georgia,serif}
+.tw{overflow-x:auto}
+.tw table{font-size:13.5px;min-width:560px}
+.tw th,.tw td{padding:6px 10px;position:static;box-shadow:none}
+.tw th{font-weight:500;color:var(--mute);text-align:right;background:var(--panel)}
+.tw th:first-child,.tw td:first-child{text-align:left;width:auto}
+.tw tr{cursor:default}.tw tbody tr:hover td{background:none}
+.sens td.up{background:var(--posbg)}.sens td.dn{background:var(--negbg)}.sens td.mid{font-weight:700;outline:2px solid var(--accent);outline-offset:-2px}
+.bar{display:inline-block;height:7px;border-radius:4px;background:var(--accent);opacity:.8;vertical-align:middle;margin-right:6px}
+.small{font-size:13px;color:var(--mute)}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.scen div{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.scen span{display:block;color:var(--mute);font-size:13px}.scen span.pos{color:var(--pos)}.scen span.neg{color:var(--neg)}.scen b{font:400 26px/1.2 "Instrument Serif",Georgia,serif}
+svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-size:11px}.plot circle{cursor:pointer;stroke:var(--panel);stroke-width:.6}.plot circle:hover{stroke:var(--ink);stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.plotbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}.plotbar label{display:flex;gap:6px;align-items:center;font-size:14px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div id="listView">
+<header>
+  <h1>The S&amp;P 500, ranked your way</h1>
+  <p>Weight the measures you care about, screen out what you don’t want, and sort by any column. Select a company to see its score breakdown and a DCF valuation you can adjust.</p>
+</header>
+<div class="wrap">
+  <aside>
+    <details open><summary>Weights</summary>
+      <div class="presets" id="presets"></div>
+      <div id="sliders"></div>
+      <div class="formula" id="formula"></div>
+    </details>
+    <details><summary>Saved formulas</summary>
+      <div class="row"><input type="text" id="fname" placeholder="Name this formula" aria-label="Formula name" style="flex:1;min-width:0"><button type="button" id="saveF">Save</button></div>
+      <div id="savedList"></div>
+      <div class="hint">Share a formula as a code, or paste someone else’s code to load theirs.</div>
+      <textarea id="codebox" aria-label="Formula code"></textarea>
+      <div class="row"><button type="button" id="mkCode">Make code</button><button type="button" id="useCode">Load code</button></div>
+      <div class="hint" id="codeStatus"></div>
+    </details>
+    <details><summary>Scoring options</summary>
+      <div class="hint">How each measure is converted to a 0–100 score</div>
+      <div class="row"><select id="method" aria-label="Scoring method"><option value="pct">Percentile rank</option><option value="z">Z-score (winsorized, then normal curve)</option></select></div>
+      <div class="row" id="scope"><button data-s="all" class="on">Vs. whole index</button><button data-s="sec">Vs. own sector</button></div>
+      <div class="row"><select id="missing" aria-label="Missing data"><option value="neutral">Missing data scores a neutral 50</option><option value="penalty">Missing data scores 0</option></select></div>
+    </details>
+    <details><summary>Screens</summary>
+      <div class="hint">Companies must pass every screen to be ranked. Blank values fail.</div>
+      <div id="gates"></div>
+      <div class="row"><button id="addGate" type="button">Add a screen</button></div>
+      <div class="hint" id="gateCount"></div>
+    </details>
+    <details><summary>DCF assumptions</summary>
+      <div class="hint">Defaults for every company. You can override them on each company page.</div>
+      <div id="vsliders"></div>
+    </details>
+    <details><summary>Share prices</summary>
+      <div class="hint">Daily closing prices are built into this snapshot. Paste a ticker and price per line (for example <code>AAPL, 190.25</code>) to override an individual price in this browser.</div>
+      <textarea id="pricebox" aria-label="Prices" placeholder="AAPL, 190.25&#10;MSFT, 410.10"></textarea>
+      <div class="row"><button id="loadPrices" type="button">Load prices</button><button id="clearPrices" type="button">Clear</button></div>
+      <div class="hint" id="priceStatus"></div>
+    </details>
+  </aside>
+  <main>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search name or ticker" aria-label="Search companies">
+      <select id="sector" aria-label="Filter by sector"><option value="">All sectors</option></select>
+      <span class="small" id="count"></span>
+      <span class="row" id="viewTog" style="margin:0 0 0 auto"><button type="button" data-v="table" class="on">Table</button><button type="button" data-v="chart">Chart</button></span>
+    </div>
+    <div class="card" id="chartBox" hidden style="margin-top:0">
+      <div class="plotbar"><label>X axis <select id="axX"></select></label><label>Y axis <select id="axY"></select></label><span class="small">Bubble size is revenue. Select a bubble to open the company.</span></div>
+      <svg class="plot" id="plot" viewBox="0 0 900 520" role="img" aria-label="Scatter plot of companies"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="tablebox" id="tableBox">
+      <table><thead id="head"></thead><tbody id="rows"></tbody></table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+    <button class="more" id="more" hidden>Show 100 more</button>
+  </main>
+</div>
+</div>
+<section id="co" hidden></section>
+<div class="note">
+  <p>Scores blend how each company ranks on the measures you weight. Missing values follow your option above. A company is ranked only if it passes all your screens.</p>
+  <p>The DCF is a ten-year free cash flow to equity model. Annual reports here show cash from operations but not capital spending, so reinvestment is estimated as growth divided by return on equity. Growth is estimated from ROE because the data holds one year only, so treat values as a starting point and adjust the assumptions.</p>
+  <p>Fundamentals come from each company’s latest 10-K (SEC EDGAR), compiled by the datasets/s-and-p-500-companies-financials project (CC BY-SA 4.0), snapshot of __DATE__. Not investment advice.</p>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script id="prices" type="application/json">__PRICES__</script>
+<script>
+(function(){
+var RAW=JSON.parse(document.getElementById('data').textContent);
+var C=RAW.map(function(r,i){return{i:i,sym:r[0],name:r[1],sec:r[2],rev:r[3],op:r[4],ni:r[5],as:r[6],eq:r[7],ocf:r[8],sh:r[9],eps:r[10],fye:r[11],cik:r[12],id:r[0].replace(/[^A-Za-z0-9]/g,'-')}});
+var BYID={},BYN={};C.forEach(function(c){BYID[c.id]=c;BYN[c.sym.toUpperCase().replace(/[^A-Z0-9]/g,'')]=c});
+var $=function(id){return document.getElementById(id)};
+var NA='<span class="na">–</span>';
+function div(a,b){return(a==null||b==null||b<=0)?null:a/b}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmtM(m){if(m==null)return NA;var a=Math.abs(m);return(m<0?'−':'')+'$'+(a>=1000?(a/1000).toFixed(a>=100000?0:2)+'B':a.toFixed(0)+'M')}
+function F(v,t){
+  if(v==null||isNaN(v))return NA;
+  switch(t){case'p':return(v*100).toFixed(1)+'%';case'x':return v.toFixed(1)+'x';case'b':return fmtM(v);case'd':return'$'+v.toFixed(2);
+  case'u':return(v>=0?'+':'−')+Math.abs(v*100).toFixed(0)+'%';default:return String(v)}
+}
+// state
+var G={r:.09,gT:.025,prem:.03,rr:.4};
+var W={},DIR={},method='pct',scope='all',missing='neutral',gates=[],ov={},basePrice={},userPrice={},price={};
+var view='table',cx='opm',cy='roe',sortKey='score',sortDir=-1,limit=100,q='',sector='',cur=null,scrollY0=0;
+var IG=[],saved={},D=[],V={},N={},S=[],pass=[],rankOf=[],hasPrice=false;
+var priceMeta=(function(){try{return JSON.parse(document.getElementById('prices').textContent||'{}')}catch(e){return {}}})();
+var priceAsOf=priceMeta.asof||'';
+function rebuildPrice(){price=Object.assign({},basePrice,userPrice);}
+function load(){basePrice=priceMeta.prices&&typeof priceMeta.prices==='object'?priceMeta.prices:{};try{var s=JSON.parse(localStorage.getItem('sp500ranker')||'{}');ov=s.ov||{};userPrice=s.userPrice||s.price||{};saved=s.saved||{}}catch(e){ov={};userPrice={};saved={}}rebuildPrice();}
+function save(){try{localStorage.setItem('sp500ranker',JSON.stringify({ov:ov,saved:saved,userPrice:userPrice}))}catch(e){}}
+// DCF: ten-year FCFE, growth and ROE fade, reinvestment = growth / ROE
+function pf(c){var o=ov[c.sym]||{};return{r:o.r!=null?o.r:G.r,gT:o.gT!=null?o.gT:G.gT,g1:o.g1!=null?o.g1:null,prem:G.prem,rr:G.rr}}
+function dcf(c,p){
+  if(!(c.ni>0))return null;
+  var r=p.r,gT=p.gT;if(r-gT<0.01)return null;
+  var roeT=r+p.prem;
+  var roe0=c.eq>0?clamp(c.ni/c.eq,0.05,0.4):0.3;
+  var g1=p.g1==null?clamp(roe0*p.rr,0.02,0.15):p.g1;
+  var ni=c.ni,sum=0,rows=[],t,g,roe,rr,f,pv;
+  for(t=1;t<=10;t++){
+    g=g1+(gT-g1)*(t-1)/9;roe=roe0+(roeT-roe0)*t/10;ni*=1+g;rr=clamp(g/roe,0,1);f=ni*(1-rr);pv=f/Math.pow(1+r,t);sum+=pv;
+    rows.push({t:t,g:g,roe:roe,ni:ni,rr:rr,f:f,pv:pv});
+  }
+  var tv=ni*(1+gT)*(1-clamp(gT/roeT,0,1))/(r-gT),pvTv=tv/Math.pow(1+r,10),val=sum+pvTv;
+  return{val:val,rows:rows,pvTv:pvTv,sum:sum,g1:g1,roe0:roe0,roeT:roeT,fpe:val/c.ni,ps:c.sh>0?val/c.sh:null};
+}
+// reverse DCF: year-1 growth that makes DCF value equal the market cap ($M)
+function implied(c,mc){
+  var p=pf(c);if(!(c.ni>0)||!(mc>0))return null;
+  function v(g){var d=dcf(c,{r:p.r,gT:p.gT,prem:p.prem,rr:p.rr,g1:g});return d?d.val:null}
+  var lo=-.10,hi=.40,vl=v(lo),vh=v(hi);
+  if(vl==null||vh==null||mc<vl||mc>vh)return null;
+  for(var k=0;k<40;k++){var mid=(lo+hi)/2;if(v(mid)<mc)lo=mid;else hi=mid}
+  return(lo+hi)/2;
+}
+function scenHTML(c,d,p,pr,mc){
+  var ps=c.sh>0;
+  function run(dg,dr,dT){var r=p.r+dr,x=dcf(c,{r:r,gT:Math.min(p.gT+dT,r-.01),prem:p.prem,rr:p.rr,g1:clamp(d.g1+dg,-.05,.4)});return x?(ps?x.ps:x.val):null}
+  var sc=[['Bear case',run(-.04,.01,-.005),'Growth −4 pts, discount rate +1, terminal growth −0.5'],['Base case',ps?d.ps:d.val,'Your settings'],['Bull case',run(.04,-.01,.005),'Growth +4 pts, discount rate −1, terminal growth +0.5']];
+  var h='<div class="scen">'+sc.map(function(s){var v=s[1];
+    return'<div><span>'+s[0]+'</span><b>'+(v==null?'n/a':(ps?'$'+v.toFixed(2):fmtM(v)))+'</b>'+(pr&&ps&&v!=null?'<span class="'+(v>=pr?'pos':'neg')+'">'+F(v/pr-1,'u')+' vs. price</span>':'')+'<span>'+s[2]+'</span></div>'}).join('')+'</div>';
+  if(pr&&mc){var ig=implied(c,mc);h+='<p class="small">'+(ig==null?'At $'+pr.toFixed(2)+' the price sits outside what a ten-year DCF with these inputs can explain.':'<b>What the price implies:</b> at $'+pr.toFixed(2)+' the market is pricing in about '+(ig*100).toFixed(1)+'% year-1 earnings growth, fading to '+(p.gT*100).toFixed(1)+'%, compared with your '+(d.g1*100).toFixed(1)+'%.')+'</p>'}
+  return h;
+}
+// measures
+var M=[
+ {k:'opm',g:'Profitability',l:'Operating margin',sl:'Op. margin',t:'p',u:100,d:1,tip:'Operating income ÷ revenue',f:function(c){return div(c.op,c.rev)}},
+ {k:'nm',g:'Profitability',l:'Net margin',sl:'Net margin',t:'p',u:100,d:1,tip:'Net income ÷ revenue',f:function(c){return div(c.ni,c.rev)}},
+ {k:'roe',g:'Returns',l:'Return on equity',sl:'ROE',t:'p',u:100,d:1,tip:'Net income ÷ equity (blank if equity ≤ 0)',f:function(c){return div(c.ni,c.eq)}},
+ {k:'roa',g:'Returns',l:'Return on assets',sl:'ROA',t:'p',u:100,d:1,tip:'Net income ÷ total assets',f:function(c){return div(c.ni,c.as)}},
+ {k:'cm',g:'Cash and earnings quality',l:'Cash flow margin',sl:'Cash margin',t:'p',u:100,d:1,tip:'Operating cash flow ÷ revenue',f:function(c){return div(c.ocf,c.rev)}},
+ {k:'cc',g:'Cash and earnings quality',l:'Cash conversion',sl:'Cash conv.',t:'x',u:1,d:1,tip:'Operating cash flow ÷ net income, capped at 3x (blank if net income ≤ 0)',f:function(c){return(c.ni>0&&c.ocf!=null)?clamp(c.ocf/c.ni,0,3):null}},
+ {k:'acc',g:'Cash and earnings quality',l:'Accruals',sl:'Accruals',t:'p',u:100,d:-1,tip:'(Net income − operating cash flow) ÷ assets. Lower means earnings are backed by cash',f:function(c){return(c.as>0&&c.ni!=null&&c.ocf!=null)?(c.ni-c.ocf)/c.as:null}},
+ {k:'at',g:'Efficiency',l:'Asset turnover',sl:'Asset turn.',t:'x',u:1,d:1,tip:'Revenue ÷ total assets',f:function(c){return div(c.rev,c.as)}},
+ {k:'er',g:'Strength and size',l:'Equity to assets',sl:'Equity / assets',t:'p',u:100,d:1,tip:'Equity ÷ total assets. Higher means less leverage',f:function(c){return(c.as>0&&c.eq!=null)?c.eq/c.as:null}},
+ {k:'sz',g:'Strength and size',l:'Revenue size',t:'b',u:1,d:1,f:function(c){return c.rev>0?Math.log(c.rev):null},disp:function(c){return F(c.rev,'b')}},
+ {k:'fpe',g:'DCF model',l:'DCF fair P/E',sl:'DCF fair P/E',t:'x',u:1,d:1,tip:'DCF equity value ÷ net income. Reflects growth, returns and your assumptions',f:function(c,i){return D[i]?D[i].fpe:null}},
+ {k:'up',g:'Needs prices',l:'Upside to DCF value',t:'u',u:100,d:1,px:1,f:function(c,i){var p=price[c.sym];return(D[i]&&D[i].ps&&p>0)?D[i].ps/p-1:null}},
+ {k:'ey',g:'Needs prices',l:'Earnings yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.ni>0&&c.sh>0&&p>0)?c.ni/(p*c.sh):null}}
+];
+var MK={};M.forEach(function(m){MK[m.k]=m;DIR[m.k]=m.d;W[m.k]=0});
+function isOn(m){return!m.px||hasPrice}
+var PRESETS={
+ 'Balanced':{opm:40,nm:30,roe:50,roa:30,cm:40,cc:30,acc:30,at:20,er:30,sz:10,fpe:40},
+ 'Profit machines':{opm:90,nm:70,roe:60,roa:30,cm:20},
+ 'Cash generators':{cm:100,cc:70,acc:50,opm:20,roa:20,at:30},
+ 'Fortresses':{er:100,acc:40,cm:40,roa:30,sz:50,cc:30},
+ 'Quality compounders':{roe:80,roa:60,opm:50,cc:50,acc:40,fpe:60,er:20},
+ 'Cheap vs my DCF':{up:100,ey:50,roe:30,opm:20,cm:30}
+};
+function setPreset(n){M.forEach(function(m){W[m.k]=PRESETS[n][m.k]||0})}
+setPreset('Balanced');
+// normalization
+function phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function mkStat(vs){
+  vs.sort(function(a,b){return a-b});var n=vs.length;
+  var lo=vs[Math.floor(.05*(n-1))],hi=vs[Math.ceil(.95*(n-1))],s=0,s2=0;
+  vs.forEach(function(v){v=clamp(v,lo,hi);s+=v;s2+=v*v});
+  var mu=s/n;return{s:vs,n:n,lo:lo,hi:hi,mu:mu,sd:Math.sqrt(Math.max(s2/n-mu*mu,0))||1};
+}
+function sc(st,v){
+  if(method==='pct'){var lo=0,hi=st.n;while(lo<hi){var m=(lo+hi)>>1;if(st.s[m]<v)lo=m+1;else hi=m}return st.n>1?lo/(st.n-1)*100:50}
+  return 100*phi((clamp(v,st.lo,st.hi)-st.mu)/st.sd);
+}
+var SECS={};C.forEach(function(c){(SECS[c.sec]=SECS[c.sec]||[]).push(c.i)});
+function normalize(arr){
+  var out=arr.map(function(){return null}),all=[];
+  arr.forEach(function(v){if(v!=null)all.push(v)});
+  if(all.length<3)return out;
+  var stAll=mkStat(all.slice());
+  if(scope==='all'){arr.forEach(function(v,i){if(v!=null)out[i]=sc(stAll,v)});return out}
+  Object.keys(SECS).forEach(function(s){
+    var ids=SECS[s],vs=[];ids.forEach(function(i){if(arr[i]!=null)vs.push(arr[i])});
+    var st=vs.length>=5?mkStat(vs):stAll;
+    ids.forEach(function(i){if(arr[i]!=null)out[i]=sc(st,arr[i])});
+  });
+  return out;
+}
+function nval(m,i){var n=N[m.k][i];if(n!=null&&DIR[m.k]<0)n=100-n;return n}
+function nfill(m,i){var n=nval(m,i);return n==null?(missing==='penalty'?0:50):n}
+function passes(i){
+  return gates.every(function(g){
+    if(isNaN(g.v)||!MK[g.k]||!isOn(MK[g.k]))return true;
+    var v=V[g.k][i];if(v==null)return false;v*=MK[g.k].u;
+    return g.op==='>='?v>=g.v:v<=g.v;
+  });
+}
+var tot=0,act=[];
+function compute(){
+  hasPrice=Object.keys(price).length>0;
+  D=C.map(function(c){return dcf(c,pf(c))});
+  IG=C.map(function(c){var p=price[c.sym];return(p>0&&c.sh>0)?implied(c,p*c.sh):null});
+  M.forEach(function(m){V[m.k]=C.map(m.f)});
+  M.forEach(function(m){N[m.k]=normalize(V[m.k])});
+  act=M.filter(function(m){return isOn(m)&&W[m.k]>0});
+  tot=0;act.forEach(function(m){tot+=W[m.k]});
+  S=C.map(function(c,i){if(!tot)return 0;var s=0;act.forEach(function(m){s+=W[m.k]*nfill(m,i)});return s/tot});
+  pass=C.map(function(_,i){return i}).filter(passes).sort(function(a,b){return S[b]-S[a]||a-b});
+  rankOf=C.map(function(){return null});pass.forEach(function(i,r){rankOf[i]=r+1});
+}
+// table columns
+var COLS=[
+ {k:'rank',l:'#',a:1,g:function(i){return rankOf[i]}},
+ {k:'name',l:'Company',s:1,a:1,g:function(i){return C[i].name}},
+ {k:'sec',l:'Sector',s:1,a:1,g:function(i){return C[i].sec}},
+ {k:'score',l:'Score',g:function(i){return S[i]}}
+];
+['opm','nm','roe','roa','cm','cc','acc','at','er'].forEach(function(k){var m=MK[k];COLS.push({k:k,l:m.sl,tip:m.tip,t:m.t,a:m.d<0,g:function(i){return V[k][i]}})});
+COLS.push({k:'rev',l:'Revenue',t:'b',g:function(i){return C[i].rev}},{k:'ni',l:'Net income',t:'b',g:function(i){return C[i].ni}},
+ {k:'ps',l:'DCF value / share',t:'d',tip:'Equity value from the DCF ÷ diluted shares',g:function(i){return D[i]?D[i].ps:null}},
+ {k:'fpe',l:'DCF fair P/E',t:'x',tip:MK.fpe.tip,g:function(i){return V.fpe[i]}},
+ {k:'price',l:'Price',t:'d',g:function(i){return price[C[i].sym]||null}},
+ {k:'up',l:'Upside',t:'u',g:function(i){return V.up[i]}},
+ {k:'ig',l:'Implied growth',t:'p',tip:'Year-1 earnings growth the price implies, holding your other DCF assumptions',g:function(i){return IG[i]}});
+// sidebar build
+var grp={};M.forEach(function(m){(grp[m.g]=grp[m.g]||[]).push(m)});
+var sh='';
+Object.keys(grp).forEach(function(g){
+  sh+='<div class="group"><div class="group-title">'+g+'</div>';
+  grp[g].forEach(function(m){sh+='<div class="slider" id="r_'+m.k+'"><label for="s_'+m.k+'"><span>'+m.l+'</span><span class="rt"><button type="button" class="dir" data-k="'+m.k+'"></button><output id="o_'+m.k+'"></output></span></label><input type="range" id="s_'+m.k+'" min="0" max="100" step="5"></div>'});
+  sh+='</div>';
+});
+$('sliders').innerHTML=sh;
+$('presets').innerHTML=Object.keys(PRESETS).map(function(p){return'<button type="button" data-p="'+p+'"'+(p==='Balanced'?' class="on"':'')+'>'+p+'</button>'}).join('');
+var VS=[['r','Discount rate',6,14,.25,9],['gT','Terminal growth',0,4,.25,2.5],['prem','Long-run ROE above discount rate',0,8,.5,3],['rr','Reinvestment used for auto growth',10,80,5,40]];
+$('vsliders').innerHTML=VS.map(function(v){return'<div class="slider"><label for="v_'+v[0]+'"><span>'+v[1]+'</span><output id="vo_'+v[0]+'">'+v[5]+'%</output></label><input type="range" id="v_'+v[0]+'" min="'+v[2]+'" max="'+v[3]+'" step="'+v[4]+'" value="'+v[5]+'"></div>'}).join('');
+$('vsliders').addEventListener('input',function(e){var k=e.target.id.slice(2);G[k]=+e.target.value/100;$('vo_'+k).textContent=e.target.value+'%';update()});
+$('sliders').addEventListener('input',function(e){if(e.target.id.indexOf('s_')!==0)return;W[e.target.id.slice(2)]=+e.target.value;clearOn();limit=100;update()});
+$('sliders').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;DIR[k]=-DIR[k];clearOn();update()});
+function clearOn(){Array.prototype.forEach.call($('presets').children,function(b){b.classList.remove('on')})}
+$('presets').addEventListener('click',function(e){var p=e.target.getAttribute('data-p');if(!p)return;setPreset(p);limit=100;clearOn();e.target.classList.add('on');update()});
+$('scope').addEventListener('click',function(e){var s=e.target.getAttribute('data-s');if(!s)return;scope=s;Array.prototype.forEach.call($('scope').children,function(b){b.classList.toggle('on',b===e.target)});update()});
+$('method').addEventListener('change',function(e){method=e.target.value;update()});
+$('missing').addEventListener('change',function(e){missing=e.target.value;update()});
+Object.keys(SECS).sort().forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;$('sector').appendChild(o)});
+$('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();limit=100;renderList()});
+$('sector').addEventListener('change',function(e){sector=e.target.value;limit=100;renderList()});
+$('more').addEventListener('click',function(){limit+=100;renderList()});
+// screens
+function renderGates(){
+  var opts=M.filter(function(m){return m.k!=='sz'}).map(function(m){return m});
+  $('gates').innerHTML=gates.map(function(g,j){
+    return'<div class="gate"><select data-j="'+j+'" data-f="k" aria-label="Measure">'+opts.map(function(m){return'<option value="'+m.k+'"'+(m.k===g.k?' selected':'')+'>'+m.l+'</option>'}).join('')+'</select>'
+    +'<select data-j="'+j+'" data-f="op" aria-label="Comparison"><option value=">="'+(g.op==='>='?' selected':'')+'>at least</option><option value="<="'+(g.op==='<='?' selected':'')+'>at most</option></select>'
+    +'<input type="number" step="any" data-j="'+j+'" data-f="v" value="'+g.v+'" aria-label="Value"><span class="suf">'+(MK[g.k].u===100?'%':'x')+'</span>'
+    +'<button type="button" data-rm="'+j+'" aria-label="Remove screen">✕</button></div>';
+  }).join('');
+}
+$('addGate').addEventListener('click',function(){gates.push({k:'roe',op:'>=',v:10});renderGates();update()});
+$('gates').addEventListener('click',function(e){var j=e.target.getAttribute('data-rm');if(j==null)return;gates.splice(+j,1);renderGates();update()});
+$('gates').addEventListener('input',gchange);$('gates').addEventListener('change',gchange);
+function gchange(e){
+  var j=e.target.getAttribute('data-j'),f=e.target.getAttribute('data-f');if(j==null)return;
+  gates[j][f]=f==='v'?parseFloat(e.target.value):e.target.value;
+  if(f==='k')e.target.parentNode.querySelector('.suf').textContent=MK[gates[j].k].u===100?'%':'x';
+  limit=100;update();
+}
+// saved formulas
+function snap(){return JSON.parse(JSON.stringify({W:W,DIR:DIR,method:method,scope:scope,missing:missing,gates:gates,G:G}))}
+function applySnap(o){
+  if(!o||!o.W)throw new Error('bad');
+  M.forEach(function(m){W[m.k]=+o.W[m.k]||0;DIR[m.k]=o.DIR&&o.DIR[m.k]===-1?-1:(o.DIR&&o.DIR[m.k]===1?1:m.d)});
+  method=o.method==='z'?'z':'pct';scope=o.scope==='sec'?'sec':'all';missing=o.missing==='penalty'?'penalty':'neutral';
+  gates=(o.gates||[]).filter(function(g){return MK[g.k]}).map(function(g){return{k:g.k,op:g.op==='<='?'<=':'>=',v:+g.v}});
+  Object.keys(G).forEach(function(k){if(o.G&&typeof o.G[k]==='number')G[k]=o.G[k]});
+  $('method').value=method;$('missing').value=missing;
+  Array.prototype.forEach.call($('scope').children,function(b){b.classList.toggle('on',b.getAttribute('data-s')===scope)});
+  VS.forEach(function(v){$('v_'+v[0]).value=G[v[0]]*100;$('vo_'+v[0]).textContent=+(G[v[0]]*100).toFixed(2)+'%'});
+  clearOn();renderGates();limit=100;update();
+}
+function renderSaved(){
+  var ks=Object.keys(saved);
+  $('savedList').innerHTML=ks.length?ks.map(function(k){return'<div class="gate"><span style="flex:1">'+esc(k)+'</span><button type="button" data-ld="'+esc(k)+'">Load</button><button type="button" data-del="'+esc(k)+'" aria-label="Delete '+esc(k)+'">✕</button></div>'}).join(''):'<div class="hint">No saved formulas yet.</div>';
+}
+$('saveF').addEventListener('click',function(){var n=$('fname').value.trim();if(!n)return;saved[n]=snap();save();renderSaved();$('fname').value=''});
+$('savedList').addEventListener('click',function(e){var l=e.target.getAttribute('data-ld'),d=e.target.getAttribute('data-del');if(l!=null&&saved[l])applySnap(saved[l]);if(d!=null){delete saved[d];save();renderSaved()}});
+$('mkCode').addEventListener('click',function(){$('codebox').value=btoa(JSON.stringify(snap()));$('codeStatus').textContent='Copy this code to share your formula.'});
+$('useCode').addEventListener('click',function(){try{applySnap(JSON.parse(atob($('codebox').value.trim())));$('codeStatus').textContent='Formula loaded.'}catch(e){$('codeStatus').textContent='That code isn’t valid.'}});
+// chart view
+$('viewTog').addEventListener('click',function(e){var v=e.target.getAttribute('data-v');if(!v)return;view=v;Array.prototype.forEach.call($('viewTog').children,function(b){b.classList.toggle('on',b===e.target)});renderList()});
+$('axX').addEventListener('change',function(e){cx=e.target.value;drawPlot()});
+$('axY').addEventListener('change',function(e){cy=e.target.value;drawPlot()});
+$('plot').addEventListener('click',function(e){var id=e.target.getAttribute('data-id');if(id)location.hash=id});
+// prices
+$('loadPrices').addEventListener('click',function(){
+  var np={},bad=0;
+  $('pricebox').value.split(/\n/).forEach(function(l){
+    var p=l.trim().split(/[\s,;\t]+/);if(p.length<2)return;
+    var c=BYN[p[0].toUpperCase().replace(/[^A-Z0-9]/g,'')],v=parseFloat(p[1].replace(/[$,]/g,''));
+    if(c&&v>0)np[c.sym]=v;else if(l.trim()&&!isNaN(v))bad++;
+  });
+  userPrice=np;rebuildPrice();save();update();
+});
+$('clearPrices').addEventListener('click',function(){userPrice={};rebuildPrice();$('pricebox').value='';save();update()});
+// sort
+$('head').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-sort');
+  if(k===sortKey)sortDir=-sortDir;else{sortKey=k;sortDir=COLS.filter(function(c){return c.k===k})[0].a?1:-1}
+  limit=100;renderList();
+});
+$('rows').addEventListener('click',function(e){var tr=e.target.closest('tr');if(tr&&!e.target.closest('a'))location.hash=tr.getAttribute('data-id')});
+function syncControls(){
+  M.forEach(function(m){
+    var on=isOn(m);$('s_'+m.k).value=W[m.k];$('s_'+m.k).disabled=!on;$('o_'+m.k).textContent=W[m.k];
+    $('r_'+m.k).classList.toggle('off',!on);
+    var b=document.querySelector('.dir[data-k="'+m.k+'"]');b.textContent=DIR[m.k]>0?'higher wins':'lower wins';b.title='Click to flip which direction scores better';
+  });
+  var parts=act.slice().sort(function(a,b){return W[b.k]-W[a.k]}).map(function(m){return Math.round(W[m.k]/tot*100)+'% '+m.l.toLowerCase()+(DIR[m.k]<0?' (lower is better)':'')});
+  $('formula').innerHTML=tot?'<b>Score</b> = '+parts.join(' + '):'Set at least one weight above zero to rank companies.';
+  $('gateCount').textContent=gates.length?pass.length+' of '+C.length+' companies pass your screens.':'';
+  $('priceStatus').textContent=(priceAsOf?'Prices as of '+priceAsOf+' close. ':'No embedded daily prices available. ')+Object.keys(userPrice).length+' of your own overrides in use.';
+  $('pricebox').value=Object.keys(userPrice).map(function(s){return s+', '+userPrice[s]}).join('\n');
+}
+function drawPlot(){
+  var ax=COLS.filter(function(c){return!c.s&&c.k!=='rank'});
+  if(!$('axX').options.length){var o=ax.map(function(c){return'<option value="'+c.k+'">'+c.l+'</option>'}).join('');$('axX').innerHTML=o;$('axY').innerHTML=o}
+  $('axX').value=cx;$('axY').value=cy;
+  var X=ax.filter(function(c){return c.k===cx})[0],Y=ax.filter(function(c){return c.k===cy})[0];
+  var lx=cx==='rev'||cx==='ni',ly=cy==='rev'||cy==='ni',pts=[];
+  pass.forEach(function(i){
+    var c=C[i];if(sector&&c.sec!==sector)return;if(q&&c.sym.toLowerCase().indexOf(q)<0&&c.name.toLowerCase().indexOf(q)<0)return;
+    var x=X.g(i),y=Y.g(i);if(x==null||y==null||(lx&&x<=0)||(ly&&y<=0))return;
+    pts.push({i:i,x:lx?Math.log10(x):x,y:ly?Math.log10(y):y});
+  });
+  $('count').textContent=pts.length+' companies plotted';
+  var svg=$('plot'),secs=Object.keys(SECS).sort();
+  $('legend').innerHTML=secs.map(function(s,k){return'<span><i style="background:hsl('+(k*360/secs.length).toFixed(0)+',60%,50%)"></i>'+esc(s)+'</span>'}).join('');
+  if(pts.length<2){svg.innerHTML='<text x="450" y="260" text-anchor="middle">Nothing to plot for these axes. Price-based axes need prices loaded.</text>';return}
+  function rng(k){var v=pts.map(function(p){return p[k]}).sort(function(a,b){return a-b}),n=v.length,lo=v[Math.floor(.02*(n-1))],hi=v[Math.ceil(.98*(n-1))];if(hi===lo)hi=lo+1;var pad=(hi-lo)*.05;return[lo-pad,hi+pad]}
+  var rX=rng('x'),rY=rng('y'),L=64,R=16,T=14,B=44,PW=900-L-R,PH=520-T-B;
+  function px(v){return L+clamp((v-rX[0])/(rX[1]-rX[0]),0,1)*PW}
+  function py(v){return T+PH-clamp((v-rY[0])/(rY[1]-rY[0]),0,1)*PH}
+  function lab(col,lg,v){return(lg?F(Math.pow(10,v),'b'):(col.k==='score'?v.toFixed(0):F(v,col.t))).replace(/<[^>]+>/g,'')}
+  var s='';
+  for(var t=0;t<=5;t++){
+    var vx=rX[0]+(rX[1]-rX[0])*t/5,vy=rY[0]+(rY[1]-rY[0])*t/5;
+    s+='<line x1="'+px(vx).toFixed(1)+'" x2="'+px(vx).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="var(--line)"/><text x="'+px(vx).toFixed(1)+'" y="'+(T+PH+16)+'" text-anchor="middle">'+lab(X,lx,vx)+'</text>';
+    s+='<line x1="'+L+'" x2="'+(L+PW)+'" y1="'+py(vy).toFixed(1)+'" y2="'+py(vy).toFixed(1)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(py(vy)+4).toFixed(1)+'" text-anchor="end">'+lab(Y,ly,vy)+'</text>';
+  }
+  s+='<text x="'+(L+PW/2)+'" y="512" text-anchor="middle" style="font-size:12px">'+esc(X.l)+'</text><text transform="translate(14 '+(T+PH/2)+') rotate(-90)" text-anchor="middle" style="font-size:12px">'+esc(Y.l)+'</text>';
+  pts.sort(function(a,b){return C[b.i].rev-C[a.i].rev}).forEach(function(p){
+    var c=C[p.i],r=3+6*clamp((Math.log10(Math.max(c.rev||1,1))-2)/3.5,0,1);
+    s+='<circle data-id="'+c.id+'" cx="'+px(p.x).toFixed(1)+'" cy="'+py(p.y).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="hsl('+(secs.indexOf(c.sec)*360/secs.length).toFixed(0)+',60%,50%)" fill-opacity=".72"><title>'+esc(c.name)+' ('+esc(c.sym)+'). '+esc(X.l)+': '+lab(X,lx,p.x)+'. '+esc(Y.l)+': '+lab(Y,ly,p.y)+'</title></circle>';
+  });
+  svg.innerHTML=s;
+}
+function cell(c,i){
+  var v=c.g(i);if(c.k==='rank')return'<td class="rk">'+(v==null?NA:v)+'</td>';
+  if(c.k==='up')return'<td class="'+(v==null?'':v>=0?'pos':'neg')+'">'+F(v,'u')+'</td>';
+  return'<td>'+F(v,c.t)+'</td>';
+}
+function renderList(){
+  $('tableBox').hidden=view==='chart';$('chartBox').hidden=view!=='chart';
+  if(view==='chart'){$('more').hidden=true;drawPlot();return}
+  $('head').innerHTML='<tr>'+COLS.map(function(c){var on=c.k===sortKey;
+    return'<th'+(c.s?' class="txt"':'')+(on?' aria-sort="'+(sortDir>0?'ascending':'descending')+'"':'')+'><button type="button" data-sort="'+c.k+'"'+(c.tip?' title="'+esc(c.tip)+'"':'')+'>'+c.l+'<i>'+(on?(sortDir>0?'▲':'▼'):'')+'</i></button></th>'}).join('')+'</tr>';
+  var col=COLS.filter(function(c){return c.k===sortKey})[0];
+  var list=pass.filter(function(i){var c=C[i];
+    if(sector&&c.sec!==sector)return false;
+    return!q||c.sym.toLowerCase().indexOf(q)>=0||c.name.toLowerCase().indexOf(q)>=0;
+  }).sort(function(a,b){
+    var x=col.g(a),y=col.g(b),xn=x==null,yn=y==null;
+    if(xn||yn)return xn&&yn?a-b:(xn?1:-1);
+    var r=typeof x==='string'?x.localeCompare(y):x-y;return r*sortDir||a-b;
+  });
+  var h='';
+  list.slice(0,limit).forEach(function(i){
+    var c=C[i];
+    h+='<tr data-id="'+c.id+'"><td class="rk">'+rankOf[i]+'</td><td class="co txt"><a href="#'+c.id+'">'+esc(c.name)+'</a><span>'+esc(c.sym)+'</span></td><td class="sec txt" title="'+esc(c.sec)+'">'+esc(c.sec)+'</td>'
+     +'<td><div class="score"><i style="width:'+(S[i]*.9).toFixed(0)+'px"></i><em>'+S[i].toFixed(0)+'</em></div></td>';
+    for(var j=4;j<COLS.length;j++)h+=cell(COLS[j],i);
+    h+='</tr>';
+  });
+  $('rows').innerHTML=h;
+  $('count').textContent=list.length+' companies';
+  $('empty').hidden=list.length>0;
+  if(!list.length)$('empty').textContent='No companies match. Loosen a screen, clear the search or pick another sector.';
+  $('more').hidden=list.length<=limit;
+  $('more').textContent='Show 100 more ('+(list.length-limit)+' left)';
+}
+// company page
+function openCompany(c){
+  cur=c;
+  var sec='https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+encodeURIComponent(c.cik)+'&type=10-K';
+  $('co').innerHTML='<a class="back" href="#">← All companies</a>'
+  +'<div class="chead"><div><h2>'+esc(c.name)+'</h2><div class="sub"><span>'+esc(c.sym)+'</span><span>'+esc(c.sec)+'</span><span>Fiscal year ended '+esc(c.fye||'n/a')+'</span><a href="'+sec+'" target="_blank" rel="noopener">10-K filings on SEC.gov</a></div></div><div class="big" id="cBig"></div></div>'
+  +'<div class="card"><h3>Latest annual figures</h3><dl class="facts">'
+  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh==null?NA:c.sh.toFixed(0)+'M']].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
+  +'<div class="card"><h3>Score breakdown</h3><div class="tw" id="cScore"></div></div>'
+  +'<div class="card"><h3>DCF valuation</h3><div class="ctl">'
+  +'<div class="slider"><label for="cg1"><span>Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="25" step="0.5"></div>'
+  +'<div class="slider"><label for="cr"><span>Discount rate</span><output id="cro"></output></label><input type="range" id="cr" min="6" max="14" step="0.25"></div>'
+  +'<div class="slider"><label for="cgT"><span>Terminal growth</span><output id="cgTo"></output></label><input type="range" id="cgT" min="0" max="4" step="0.25"></div>'
+  +'<div class="slider"><label for="cPrice"><span>Share price (optional)</span></label><input type="text" id="cPrice" inputmode="decimal" placeholder="$" value="'+(price[c.sym]||'')+'"></div></div>'
+  +'<div class="row"><button type="button" id="cReset">Reset to defaults</button></div><div id="cDcf"></div></div>'
+  +'<div class="card"><h3>Most similar companies</h3><p class="small">Closest on the scored measures, using your current scoring method.</p><div class="tw" id="cPeers"></div></div>';
+  var s=ov[c.sym]=ov[c.sym]||{};
+  function setOv(k,v){ov[c.sym]=ov[c.sym]||{};ov[c.sym][k]=v;save();update()}
+  $('cg1').oninput=function(e){setOv('g1',+e.target.value/100)};
+  $('cr').oninput=function(e){setOv('r',+e.target.value/100)};
+  $('cgT').oninput=function(e){setOv('gT',+e.target.value/100)};
+  $('cReset').onclick=function(){delete ov[c.sym];save();update()};
+  $('cPrice').onchange=function(e){var v=parseFloat(e.target.value.replace(/[$,]/g,''));if(v>0)userPrice[c.sym]=v;else delete userPrice[c.sym];rebuildPrice();save();update()};
+  if(!Object.keys(s).length)delete ov[c.sym];
+}
+function paintCompany(){
+  var c=cur,i=c.i,d=D[i],p=pf(c),sr=1,sn=0;
+  pass.forEach(function(j){if(C[j].sec===c.sec){sn++;if(S[j]>S[i])sr++}});
+  $('cBig').innerHTML='<b>'+S[i].toFixed(0)+'</b><span>'+(rankOf[i]?'Rank '+rankOf[i]+' of '+pass.length+'<br>#'+sr+' of '+sn+' in '+esc(c.sec):'Excluded by your screens')+'</span>';
+  var h='<table><thead><tr><th>Measure</th><th>Value</th><th>Score (0–100)</th><th>Weight</th><th>Points</th></tr></thead><tbody>';
+  act.forEach(function(m){
+    var n=nval(m,i),f=nfill(m,i),w=W[m.k]/tot;
+    h+='<tr><td>'+m.l+(DIR[m.k]<0?' <span class="small">(lower is better)</span>':'')+'</td><td>'+(m.disp?m.disp(c,i):F(V[m.k][i],m.t))+'</td><td><span class="bar" style="width:'+(f*.8).toFixed(0)+'px"></span>'+(n==null?'<span class="small">missing, '+f+'</span>':f.toFixed(0))+'</td><td>'+(w*100).toFixed(0)+'%</td><td>'+(w*f).toFixed(1)+'</td></tr>';
+  });
+  $('cScore').innerHTML=tot?h+'<tr><td><b>Total</b></td><td></td><td></td><td>100%</td><td><b>'+S[i].toFixed(1)+'</b></td></tr></tbody></table>':'<p class="small">Set a weight above zero in the list view to see a breakdown.</p>';
+  var pk=['opm','nm','roe','roa','cm','cc','acc','at','er','sz','fpe'].filter(function(k){return N[k][i]!=null}),near=[];
+  C.forEach(function(x,j){if(j===i)return;var s=0,n=0;pk.forEach(function(k){var b=N[k][j];if(b!=null){var a=N[k][i];s+=(a-b)*(a-b);n++}});if(n>=Math.max(4,pk.length-2))near.push([Math.sqrt(s/n),j])});
+  near.sort(function(a,b){return a[0]-b[0]});
+  $('cPeers').innerHTML='<table><thead><tr><th>Company</th><th>Sector</th><th>Score</th><th>Match</th></tr></thead><tbody>'+near.slice(0,6).map(function(n){var x=C[n[1]];return'<tr><td><a href="#'+x.id+'">'+esc(x.name)+'</a> <span class="small">'+esc(x.sym)+'</span></td><td>'+esc(x.sec)+'</td><td>'+S[n[1]].toFixed(0)+'</td><td>'+(100-n[0]).toFixed(0)+'</td></tr>'}).join('')+'</tbody></table>';
+  var o=ov[c.sym]||{};
+  $('cReset').hidden=!Object.keys(o).length;
+  var g1=d?d.g1:(o.g1!=null?o.g1:0.05);
+  $('cg1').value=(g1*100).toFixed(1);$('cg1o').textContent=(g1*100).toFixed(1)+'%'+(o.g1==null?' (auto)':'');
+  $('cr').value=p.r*100;$('cro').textContent=(p.r*100).toFixed(2)+'%';
+  $('cgT').value=p.gT*100;$('cgTo').textContent=(p.gT*100).toFixed(2)+'%';
+  if(!d){$('cDcf').innerHTML='<p class="small">A DCF needs positive net income and a discount rate at least 1 point above terminal growth.</p>';return}
+  var pr=price[c.sym],mc=(pr&&c.sh>0)?pr*c.sh:null;
+  var r='<div class="res"><div><span>Value per share</span><b>'+(d.ps==null?'n/a':'$'+d.ps.toFixed(2))+'</b></div><div><span>Equity value</span><b>'+fmtM(d.val)+'</b></div><div><span>Fair P/E</span><b>'+d.fpe.toFixed(1)+'x</b></div>'
+   +(pr&&d.ps?'<div><span>Upside vs. $'+pr.toFixed(2)+'</span><b class="'+(d.ps>=pr?'pos':'neg')+'">'+F(d.ps/pr-1,'u')+'</b></div><div><span>Market P/E</span><b>'+(mc?(mc/c.ni).toFixed(1)+'x':'n/a')+'</b></div>':'')+'</div>'
+   +scenHTML(c,d,p,pr,mc)+'<p class="small">Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.'+(c.eq<=0?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
+   +'<div class="tw"><table><thead><tr><th>Year</th><th>Growth</th><th>ROE</th><th>Net income</th><th>Reinvested</th><th>Free cash to equity</th><th>Present value</th></tr></thead><tbody>'
+   +d.rows.map(function(x){return'<tr><td>'+x.t+'</td><td>'+(x.g*100).toFixed(1)+'%</td><td>'+(x.roe*100).toFixed(1)+'%</td><td>'+fmtM(x.ni)+'</td><td>'+(x.rr*100).toFixed(0)+'%</td><td>'+fmtM(x.f)+'</td><td>'+fmtM(x.pv)+'</td></tr>'}).join('')
+   +'<tr><td>Terminal</td><td>'+(p.gT*100).toFixed(1)+'%</td><td>'+(d.roeT*100).toFixed(1)+'%</td><td></td><td></td><td></td><td>'+fmtM(d.pvTv)+'</td></tr></tbody></table></div>';
+  var rs=[-.02,-.01,0,.01,.02],gs=[-.01,-.005,0,.005,.01];
+  r+='<h3 style="margin-top:18px">Sensitivity: '+(c.sh>0?'value per share':'equity value')+'</h3><div class="tw sens"><table><thead><tr><th>Discount rate \\ terminal growth</th>'+gs.map(function(g){return'<th>'+((p.gT+g)*100).toFixed(1)+'%</th>'}).join('')+'</tr></thead><tbody>';
+  rs.forEach(function(dr){
+    r+='<tr><td>'+((p.r+dr)*100).toFixed(2)+'%</td>';
+    gs.forEach(function(dg){
+      var x=dcf(c,{r:p.r+dr,gT:p.gT+dg,prem:p.prem,rr:p.rr,g1:d.g1}),v=x?(c.sh>0?x.ps:x.val):null;
+      var cls=(dr===0&&dg===0)?'mid':(pr&&v!=null&&c.sh>0?(v>=pr?'up':'dn'):'');
+      r+='<td class="'+cls+'">'+(v==null?'–':(c.sh>0?'$'+v.toFixed(v<100?2:0):fmtM(v)))+'</td>';
+    });
+    r+='</tr>';
+  });
+  $('cDcf').innerHTML=r+'</tbody></table></div>'+(pr&&c.sh>0?'<p class="small">Green cells are at or above the price you entered, red cells are below.</p>':'');
+}
+// routing and update
+function update(){
+  compute();syncControls();
+  if(cur)paintCompany();else renderList();
+}
+function route(){
+  var c=BYID[location.hash.slice(1)];
+  if(c){
+    if(!cur)scrollY0=window.scrollY;
+    $('listView').hidden=true;$('co').hidden=false;openCompany(c);compute();paintCompany();window.scrollTo(0,0);document.title=c.name+' — S&P 500 ranker';
+  }else{
+    var was=cur;cur=null;$('co').hidden=true;$('listView').hidden=false;document.title='S&P 500 ranked by your formula';
+    compute();syncControls();renderList();if(was)window.scrollTo(0,scrollY0);
+  }
+}
+load();
+renderGates();renderSaved();
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+</body>
+</html>
