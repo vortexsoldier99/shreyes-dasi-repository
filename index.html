@@ -1,261 +1,593 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Shreyes Dasi — student resume and portfolio.">
-  <title>Shreyes Dasi | Resume & Portfolio</title>
-  <style>
-    :root {
-      --bg:#0b1020; --panel:#121a2d; --panel2:#172239; --text:#edf2ff;
-      --muted:#a9b6cf; --line:rgba(190,207,238,.16); --accent:#82aaff;
-      --accent2:#9be7d5; --max:1080px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1a2c4b 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    a{color:inherit}
-    .wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
-    header{position:sticky;top:0;z-index:1000;padding:16px 0;border-bottom:1px solid var(--line);background:rgba(11,16,32,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-    nav{display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{font-weight:850;letter-spacing:-.04em;text-decoration:none}
-    .navlinks{display:flex;flex-wrap:wrap;gap:22px}
-    .navlinks a{color:var(--muted);text-decoration:none;font-size:.92rem}
-    .navlinks a:hover{color:var(--text)}
-    .hero{padding:90px 0 76px;display:grid;grid-template-columns:1.4fr .6fr;gap:50px;align-items:center}
-    .eyebrow{color:var(--accent2);text-transform:uppercase;letter-spacing:.16em;font-size:.76rem;font-weight:800}
-    h1{font-size:clamp(3rem,7vw,5.8rem);line-height:.98;letter-spacing:-.07em;margin:18px 0 24px}
-    .intro{max-width:670px;color:var(--muted);font-size:1.15rem}
-    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-    .btn{display:inline-block;padding:11px 17px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--line)}
-    .btn.primary{color:#09111f;background:var(--accent);border-color:var(--accent)}
-    .hero-card{border:1px solid var(--line);background:linear-gradient(145deg,rgba(130,170,255,.15),rgba(155,231,213,.06));padding:28px;border-radius:24px}
-    .initials{width:74px;height:74px;display:grid;place-items:center;border-radius:22px;background:var(--accent);color:#09111f;font-size:1.7rem;font-weight:900;margin-bottom:22px}
-    .hero-card p{color:var(--muted);margin:7px 0}
-    section{padding:62px 0;border-top:1px solid var(--line)}
-    .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:28px}
-    h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.05em;margin:0}
-    .section-note{color:var(--muted);font-size:.9rem}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:23px}
-    .card h3{margin:0 0 5px;font-size:1.12rem}
-    .meta{color:var(--accent2);font-size:.86rem;font-weight:700;margin-bottom:12px}
-    .card p,.card li{color:var(--muted)}
-    .card ul{padding-left:19px;margin-bottom:0}
-    .wide{grid-column:1/-1}
-    .skills{display:flex;flex-wrap:wrap;gap:10px}
-    .tag{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:.92rem}
-    .contact{display:flex;flex-wrap:wrap;gap:14px 28px;color:var(--muted)}
-    .contact a{color:var(--accent);text-decoration:none}
-    footer{padding:30px 0 42px;color:var(--muted);font-size:.85rem}
-
-    .contact-layout{display:grid;grid-template-columns:1.12fr .88fr;gap:42px;align-items:stretch}
-    .contact-form{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:20px;padding:30px;display:flex;flex-direction:column}
-    .contact-form label{color:var(--muted);font-size:.88rem;font-weight:650;margin:4px 0 8px}
-    .contact-form input,.contact-form textarea{width:100%;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:10px 0 13px;margin-bottom:20px;font:inherit;outline:none;resize:vertical;border-radius:0}
-    .contact-form input:focus,.contact-form textarea:focus{border-bottom-color:var(--accent)}
-    .contact-form input::placeholder,.contact-form textarea::placeholder{color:#71809b}
-    .send-button{align-self:flex-start;border:0;border-radius:999px;background:#f4f6fb;color:#101522;padding:12px 22px;font:inherit;font-weight:750;cursor:pointer;transition:transform .2s,background .2s}
-    .send-button:hover{transform:translateY(-2px);background:var(--accent)}
-    .form-note{color:var(--muted);font-size:.78rem;margin:13px 0 0}
-    .contact-details{padding:4px 0;display:flex;flex-direction:column;gap:23px}
-    .contact-intro{color:var(--muted);margin:0 0 4px;max-width:470px}
-    .detail-row{display:flex;align-items:center;gap:15px}
-    .detail-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.04);font-size:1.25rem}
-    .detail-row div{display:flex;flex-direction:column;gap:2px}
-    .detail-label{color:var(--muted);font-size:.84rem}
-    .detail-row a,.detail-row strong{font-weight:650;text-decoration:none;color:var(--text);overflow-wrap:anywhere}
-    .detail-row a:hover,.direct-card a:hover{color:var(--accent)}
-    .direct-card{margin-top:auto;padding:23px 25px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:8px}
-    .direct-card a{font-weight:750;text-decoration:none}
-    /* Interactive sticky navigation */
-    header{transition:background .25s ease,box-shadow .25s ease}
-    header.scrolled{background:rgba(11,16,32,.96);box-shadow:0 8px 28px rgba(0,0,0,.22)}
-    .navlinks a{position:relative;transition:color .2s ease}
-    .navlinks a::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:2px;background:var(--accent);transition:right .2s ease}
-    .navlinks a:hover::after,.navlinks a.active::after{right:0}
-    .navlinks a.active{color:var(--text)}
-    section[id]{scroll-margin-top:90px}
-
-    @media(max-width:760px){.hero{grid-template-columns:1fr;padding:65px 0 55px;gap:30px}.hero-card{max-width:440px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}nav{align-items:flex-start;flex-direction:column}.navlinks{gap:14px}.contact-layout{grid-template-columns:1fr;gap:28px}.contact-form{padding:22px}section{padding:48px 0}}
-  </style>
+<meta charset="utf-8">
+<title>S&amp;P 500 ranked by your formula</title>
+<meta name="claude:search" content="A stock screener and ranking tool for all S&amp;P 500 companies. Build a custom score with weight sliders, screens and scoring options, sort the table by any column, and open a page per company with a discounted cash flow (DCF) valuation, sensitivity table and score breakdown. Similar to a factor-model spreadsheet or Finviz-style screener.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f6; --panel:#ffffff; --ink:#15212b; --mute:#5d6b77; --line:#d9dfe4;
+  --accent:#0d6b62; --accent-soft:#d6ece8; --pos:#12794a; --neg:#b3312b; --posbg:#dcf1e5; --negbg:#f6dcda;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#10171d;--panel:#18222b;--ink:#e6ecf1;--mute:#93a2af;--line:#2b3945;--accent:#4fc2b5;--accent-soft:#17352f;--pos:#5fd39a;--neg:#f08a82;--posbg:#16382a;--negbg:#432522}
+}
+:root[data-theme="dark"]{--bg:#10171d;--panel:#18222b;--ink:#e6ecf1;--mute:#93a2af;--line:#2b3945;--accent:#4fc2b5;--accent-soft:#17352f;--pos:#5fd39a;--neg:#f08a82;--posbg:#16382a;--negbg:#432522}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+header{padding:28px clamp(16px,4vw,40px) 8px;max-width:1500px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 8px}
+header p{margin:0;max-width:66ch;color:var(--mute)}
+.wrap{display:grid;grid-template-columns:350px 1fr;gap:20px;max-width:1500px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 30px;align-items:start}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 16px 16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600;padding:2px 0}
+.group{margin-top:12px}
+.group-title{color:var(--mute);font-size:13px;margin-bottom:4px}
+.slider{margin:7px 0}
+.slider label{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px}
+.rt{display:flex;align-items:center;gap:6px}
+.slider output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;min-width:34px;text-align:right}
+.slider.off{opacity:.45}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0}
+button,select,input[type=search],input[type=number],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent-soft);border-color:var(--accent)}
+button.dir{font-size:11px;padding:1px 6px;color:var(--mute)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.presets,.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.formula{margin:12px 0 0;padding:10px 12px;background:var(--accent-soft);border-radius:6px;font-size:13px}
+.hint{color:var(--mute);font-size:13px;margin:6px 0}
+.gate{display:flex;gap:6px;align-items:center;margin:6px 0}
+.gate select{flex:1;min-width:0}.gate input{width:72px}.gate .suf{color:var(--mute);width:14px}
+textarea{width:100%;height:80px;font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.tools input{flex:1;min-width:180px}
+.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:78vh}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);z-index:2;padding:0}
+th button{border:0;background:none;color:var(--mute);font-weight:500;font-size:13px;padding:10px 12px;width:100%;text-align:right;border-radius:0}
+th button:hover{color:var(--ink)}
+th[aria-sort] button{color:var(--ink)}
+th button i{font-style:normal;font-size:9px;margin-left:4px;display:inline-block;width:9px}
+th.txt button,td.txt{text-align:left}
+td{font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--accent-soft)}
+th:nth-child(1),td:nth-child(1){position:sticky;left:0;z-index:1;background:var(--panel);width:52px;min-width:52px}
+th:nth-child(2),td:nth-child(2){position:sticky;left:52px;z-index:1;background:var(--panel);box-shadow:1px 0 0 var(--line)}
+th:nth-child(1),th:nth-child(2){z-index:3}
+tbody tr:hover td:nth-child(-n+2){background:var(--accent-soft)}
+.rk{color:var(--mute)}
+.co a{font-weight:600;text-decoration:none;color:var(--ink)}
+.co a:hover{text-decoration:underline}
+.co span{color:var(--mute);margin-left:6px;font-size:13px}
+.sec{color:var(--mute);font-size:13px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.score{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:120px}
+.score i{display:block;height:8px;border-radius:4px;background:var(--accent);opacity:.85}
+.score em{font-style:normal;font-weight:600;width:28px;text-align:right}
+.na{color:var(--mute)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+.more{margin:14px auto 0;display:block}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.note{max-width:1500px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 36px;color:var(--mute);font-size:13px}
+.note p{max-width:95ch;margin:6px 0}
+/* company page */
+#co{max-width:1100px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 20px}
+.back{display:inline-block;margin-bottom:14px;text-decoration:none}
+.chead{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap}
+#co h2{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0}
+.sub{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);margin:8px 0 0;font-size:14px}
+.big{text-align:right}.big b{display:block;font:400 56px/1 "Instrument Serif",Georgia,serif;color:var(--accent)}.big span{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:16px}
+.card h3{margin:0 0 10px;font-size:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px;margin:0}
+.facts dt{color:var(--mute);font-size:13px}.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 22px;margin-bottom:12px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:12px 0}
+.res div span{display:block;color:var(--mute);font-size:13px}
+.res div b{font:400 32px/1.1 "Instrument Serif",Georgia,serif}
+.tw{overflow-x:auto}
+.tw table{font-size:13.5px;min-width:560px}
+.tw th,.tw td{padding:6px 10px;position:static;box-shadow:none}
+.tw th{font-weight:500;color:var(--mute);text-align:right;background:var(--panel)}
+.tw th:first-child,.tw td:first-child{text-align:left;width:auto}
+.tw tr{cursor:default}.tw tbody tr:hover td{background:none}
+.sens td.up{background:var(--posbg)}.sens td.dn{background:var(--negbg)}.sens td.mid{font-weight:700;outline:2px solid var(--accent);outline-offset:-2px}
+.bar{display:inline-block;height:7px;border-radius:4px;background:var(--accent);opacity:.8;vertical-align:middle;margin-right:6px}
+.small{font-size:13px;color:var(--mute)}
+.scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.scen div{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.scen span{display:block;color:var(--mute);font-size:13px}.scen span.pos{color:var(--pos)}.scen span.neg{color:var(--neg)}.scen b{font:400 26px/1.2 "Instrument Serif",Georgia,serif}
+svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-size:11px}.plot circle{cursor:pointer;stroke:var(--panel);stroke-width:.6}.plot circle:hover{stroke:var(--ink);stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.plotbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}.plotbar label{display:flex;gap:6px;align-items:center;font-size:14px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Main navigation">
-  <a class="brand" href="#top">SHREYES DASI</a>
-  <div class="navlinks"><a href="#about">About</a><a href="#education">Education</a><a href="#honors">Honors</a><a href="#activities">Activities</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
-</nav></div></header>
-<main id="top"><div class="wrap">
-  <section class="hero" style="border:0">
-    <div>
-      <div class="eyebrow">Student · Finance · Music · Leadership</div>
-      <h1>Shreyes<br>Dasi<span style="color:var(--accent)">.</span></h1>
-      <p class="intro">Rouse High School student interested in finance, analytical problem-solving, music, and leadership. I pursue opportunities to challenge myself through academic competitions, student organizations, and collaborative projects.</p>
-      <div class="actions"><a class="btn primary" href="#honors">View achievements</a><a class="btn" href="mailto:shreyesdasi@gmail.com">Email me</a></div>
+<div id="listView">
+<header>
+  <h1>The S&amp;P 500, ranked your way</h1>
+  <p>Weight the measures you care about, screen out what you don’t want, and sort by any column. Select a company to see its score breakdown and a DCF valuation you can adjust.</p>
+</header>
+<div class="wrap">
+  <aside>
+    <details open><summary>Weights</summary>
+      <div class="presets" id="presets"></div>
+      <div id="sliders"></div>
+      <div class="formula" id="formula"></div>
+    </details>
+    <details><summary>Saved formulas</summary>
+      <div class="row"><input type="text" id="fname" placeholder="Name this formula" aria-label="Formula name" style="flex:1;min-width:0"><button type="button" id="saveF">Save</button></div>
+      <div id="savedList"></div>
+      <div class="hint">Share a formula as a code, or paste someone else’s code to load theirs.</div>
+      <textarea id="codebox" aria-label="Formula code"></textarea>
+      <div class="row"><button type="button" id="mkCode">Make code</button><button type="button" id="useCode">Load code</button></div>
+      <div class="hint" id="codeStatus"></div>
+    </details>
+    <details><summary>Scoring options</summary>
+      <div class="hint">How each measure is converted to a 0–100 score</div>
+      <div class="row"><select id="method" aria-label="Scoring method"><option value="pct">Percentile rank</option><option value="z">Z-score (winsorized, then normal curve)</option></select></div>
+      <div class="row" id="scope"><button data-s="all" class="on">Vs. whole index</button><button data-s="sec">Vs. own sector</button></div>
+      <div class="row"><select id="missing" aria-label="Missing data"><option value="neutral">Missing data scores a neutral 50</option><option value="penalty">Missing data scores 0</option></select></div>
+    </details>
+    <details><summary>Screens</summary>
+      <div class="hint">Companies must pass every screen to be ranked. Blank values fail.</div>
+      <div id="gates"></div>
+      <div class="row"><button id="addGate" type="button">Add a screen</button></div>
+      <div class="hint" id="gateCount"></div>
+    </details>
+    <details><summary>DCF assumptions</summary>
+      <div class="hint">Defaults for every company. You can override them on each company page.</div>
+      <div id="vsliders"></div>
+    </details>
+    <details><summary>Share prices</summary>
+      <div class="hint">The data has no prices. Paste one ticker and price per line (for example <code>AAPL, 190.25</code>) to unlock upside and earnings yield. Prices stay in this browser.</div>
+      <textarea id="pricebox" aria-label="Prices" placeholder="AAPL, 190.25&#10;MSFT, 410.10"></textarea>
+      <div class="row"><button id="loadPrices" type="button">Load prices</button><button id="clearPrices" type="button">Clear</button></div>
+      <div class="hint" id="priceStatus"></div>
+    </details>
+  </aside>
+  <main>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search name or ticker" aria-label="Search companies">
+      <select id="sector" aria-label="Filter by sector"><option value="">All sectors</option></select>
+      <span class="small" id="count"></span>
+      <span class="row" id="viewTog" style="margin:0 0 0 auto"><button type="button" data-v="table" class="on">Table</button><button type="button" data-v="chart">Chart</button></span>
     </div>
-    <aside class="hero-card">
-      <div class="initials">SD</div>
-      <div class="eyebrow">Education</div>
-      <h3>Rouse High School</h3>
-      <p>Leander, Texas</p>
-      <p>Class of 2029</p>
-      <p>Finance · Trombone · Academic competitions</p>
-    </aside>
-  </section>
-
-  <section id="about">
-    <div class="section-head"><h2>About me</h2><span class="section-note">Student profile</span></div>
-    <div class="card">
-      <p>I am a student at Rouse High School building experience across finance, academic competitions, music, and student leadership. I enjoy researching complex topics, developing and presenting ideas, and working toward measurable goals.</p>
-      <p>My interests include financial markets and analysis, competitive music, and opportunities to contribute to school organizations and collaborative projects.</p>
+    <div class="card" id="chartBox" hidden style="margin-top:0">
+      <div class="plotbar"><label>X axis <select id="axX"></select></label><label>Y axis <select id="axY"></select></label><span class="small">Bubble size is revenue. Select a bubble to open the company.</span></div>
+      <svg class="plot" id="plot" viewBox="0 0 900 520" role="img" aria-label="Scatter plot of companies"></svg>
+      <div class="legend" id="legend"></div>
     </div>
-  </section>
-
-  <section id="education">
-    <div class="section-head"><h2>Education</h2><span class="section-note">Academic background</span></div>
-    <div class="grid">
-      <article class="card wide">
-        <h3>Rouse High School</h3><div class="meta">Leander, Texas · Class of 2029</div>
-        <ul>
-          <li>Unweighted GPA: 4.0</li>
-          <li>AP Human Geography completed in 9th grade</li>
-          <li>13 additional AP courses planned</li>
-        </ul>
-      </article>
+    <div class="tablebox" id="tableBox">
+      <table><thead id="head"></thead><tbody id="rows"></tbody></table>
+      <div class="empty" id="empty" hidden></div>
     </div>
-  </section>
-
-  <section id="honors">
-    <div class="section-head"><h2>Competitions & honors</h2><span class="section-note">Selected achievements</span></div>
-    <div class="grid">
-      <article class="card">
-        <h3>Telugu Maatlaata — National Spelling Bee</h3><div class="meta">National Qualifier · August 2025</div>
-        <p>Qualified for the national competition among approximately 35 competitors from around the world in the Telugu-language spelling bee.</p>
-      </article>
-      <article class="card">
-        <h3>Telugu Maatlaata — Regional Speech</h3><div class="meta">Regional Champion · Spring 2025</div>
-        <p>Placed first regionally and advanced to the national qualifier round, demonstrating Telugu oratory and persuasive speaking.</p>
-      </article>
-      <article class="card">
-        <h3>Young Investors Society / GYIS Stock Pitch</h3><div class="meta">National Qualifier & Finalist · 2026</div>
-        <p>Qualified for the GYIS finals and prepared a researched stock pitch supported by financial modeling.</p>
-      </article>
-      <article class="card">
-        <h3>YIS Finance Knowledge Bowl</h3><div class="meta">Competitor · 2026</div>
-        <p>Competed in a finance knowledge event covering areas including equities, fixed income, and portfolio theory.</p>
-      </article>
-      <article class="card">
-        <h3>Stiles Math Olympiad</h3><div class="meta">Top 5 School Finish · 2024–2025</div>
-        <p>Finished among the top five participants from the school in the middle-school Math Olympiad competition.</p>
-      </article>
-      <article class="card">
-        <h3>Region 32 District Band — Trombone</h3><div class="meta">District Band Member · 2024</div>
-        <p>Selected for District Band through a competitive audition process.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="activities">
-    <div class="section-head"><h2>Leadership & activities</h2><span class="section-note">School involvement</span></div>
-    <div class="grid">
-      <article class="card">
-        <h3>Rouse High School Band</h3><div class="meta">Trombone · 2025–Present</div>
-        <p>Member of the Rouse High School trombone section; working toward Region Band qualification and All-State selection.</p>
-      </article>
-      <article class="card">
-        <h3>Stiles Middle School Band</h3><div class="meta">Trombone Section Leader · 2024–2025</div>
-        <p>Selected as trombone section leader; scheduled section events, mentored peers, and helped maintain section discipline and performance standards.</p>
-      </article>
-      <article class="card">
-        <h3>Young Investors Society (YIS)</h3><div class="meta">Member · 2025–Present</div>
-        <p>Completed YIS coursework and curriculum modules; participated in the GYIS finals process and Finance Knowledge Bowl; finalist for VP of Competitions.</p>
-      </article>
-      <article class="card">
-        <h3>DECA — Rouse High School</h3><div class="meta">Member · 2025–Present</div>
-        <p>Competing in Financial Operations Research, developing case analysis and role-play skills; participated in preliminary competition.</p>
-      </article>
-      <article class="card">
-        <h3>Rouse Chess Club</h3><div class="meta">Member · 2025–Present</div>
-        <p>Active club participant; earned second runner-up at an in-school tournament.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="skills">
-    <div class="section-head"><h2>Skills & interests</h2><span class="section-note">Areas of experience</span></div>
-    <div class="grid">
-      <article class="card"><h3>Finance & analysis</h3><div class="skills"><span class="tag">DCF modeling</span><span class="tag">Equity research</span><span class="tag">Portfolio analysis</span><span class="tag">Financial statement analysis</span></div></article>
-      <article class="card"><h3>Technology</h3><div class="skills"><span class="tag">Microsoft Excel</span><span class="tag">Financial modeling</span><span class="tag">Python (in progress)</span></div></article>
-      <article class="card"><h3>Languages</h3><div class="skills"><span class="tag">English — Native</span><span class="tag">Telugu — Fluent</span></div></article>
-      <article class="card"><h3>Music & other interests</h3><div class="skills"><span class="tag">Trombone</span><span class="tag">Band</span><span class="tag">Chess</span><span class="tag">Football</span></div></article>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="section-head"><h2>Let's work together</h2><span class="section-note">Get in touch</span></div>
-    <div class="contact-layout">
-      <form
-        class="contact-form"
-        id="contactForm"
-        action="https://formspree.io/f/moewddrb"
-        method="POST"
-      
-        <label for="contactName">Name</label>
-        <input id="contactName" name="name" type="text" placeholder="Your name" required>
-        <label for="contactEmail">Email</label>
-        <input id="contactEmail" name="email" type="email" placeholder="you@example.com" required>
-        <label for="contactSubject">Subject</label>
-        <input id="contactSubject" name="subject" type="text" placeholder="What would you like to discuss?" required>
-        <label for="contactMessage">Message</label>
-        <textarea id="contactMessage" name="message" rows="5" placeholder="Write your message..." required></textarea>
-        <button class="send-button" type="submit">Send Message <span aria-hidden="true">↗</span></button>
-        <p class="form-note" id="formNote">Your message will be sent securely through our contact form.</p>
-      </form>
-      <div class="contact-details">
-        <p class="contact-intro">I'm always glad to connect about school, finance, music, student organizations, and collaborative projects. Whether you have a question or an opportunity to share, feel free to reach out.</p>
-        <div class="detail-row">
-          <span class="detail-icon" aria-hidden="true">✉</span>
-          <div><span class="detail-label">Email</span><a href="mailto:shreyesdasi@gmail.com">shreyesdasi@gmail.com</a></div>
-        </div>
-        <div class="detail-row">
-          <span class="detail-icon" aria-hidden="true">⌖</span>
-          <div><span class="detail-label">Location</span><strong>Leander, Texas</strong></div>
-        </div>
-        <div class="detail-row">
-          <span class="detail-icon" aria-hidden="true">◷</span>
-          <div><span class="detail-label">Focus</span><strong>Student projects, finance & music</strong></div>
-        </div>
-        <div class="direct-card">
-          <span class="detail-label">Prefer a direct message?</span>
-          <a href="mailto:shreyesdasi@gmail.com?subject=Hello%20Shreyes">Email me directly <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-</div></main>
-<footer><div class="wrap">© 2026 Shreyes Dasi · Student resume & portfolio</div></footer>
-
+    <button class="more" id="more" hidden>Show 100 more</button>
+  </main>
+</div>
+</div>
+<section id="co" hidden></section>
+<div class="note">
+  <p>Scores blend how each company ranks on the measures you weight. Missing values follow your option above. A company is ranked only if it passes all your screens.</p>
+  <p>The DCF is a ten-year free cash flow to equity model. Annual reports here show cash from operations but not capital spending, so reinvestment is estimated as growth divided by return on equity. Growth is estimated from ROE because the data holds one year only, so treat values as a starting point and adjust the assumptions.</p>
+  <p>Fundamentals come from each company’s latest 10-K (SEC EDGAR), compiled by the datasets/s-and-p-500-companies-financials project (CC BY-SA 4.0), snapshot of December 19, 2026. Not investment advice.</p>
+</div>
+<script id="data" type="application/json">[["MMM","3M","Industrial Conglomerates",24948.0,4629.0,3250.0,37733.0,4702.0,2306.0,541.3,6.0,"2025-12-31","0000066740"],["AOS","A. O. Smith","Building Products",3830.2,728.6,546.2,3142.8,1858.0,616.8,141.9,3.85,"2025-12-31","0000091142"],["ABT","Abbott Laboratories","Health Care Equipment",44328.0,8053.0,6524.0,86713.0,52130.0,9566.0,1748.0,3.72,"2025-12-31","0000001800"],["ABBV","AbbVie","Biotechnology",61160.0,15075.0,4226.0,133960.0,-3270.0,19030.0,1773.0,2.36,"2025-12-31","0001551152"],["ACN","Accenture","IT Consulting & Other Services",74183.4,11406.0,8367.1,73597.8,31567.3,12363.3,617.5,13.56,"2026-08-31","0001467373"],["ADBE","Adobe Inc.","Application Software",23769.0,8706.0,7130.0,29496.0,11623.0,10031.0,427.0,16.7,"2025-11-28","0000796343"],["AMD","Advanced Micro Devices","Semiconductors",34639.0,3694.0,4335.0,76926.0,62999.0,7709.0,1636.0,2.65,"2025-12-27","0000002488"],["AFL","Aflac","Life & Health Insurance",17164.0,null,3646.0,116470.0,29490.0,2555.0,534.9,6.82,"2025-12-31","0000004977"],["A","Agilent Technologies","Life Sciences Tools & Services",6948.0,1479.0,1303.0,12727.0,6741.0,1559.0,285.0,4.57,"2025-10-31","0001090872"],["APD","Air Products","Industrial Gases",12990.9,23.3,532.1,41209.8,14280.8,4680.7,222.9,2.39,"2026-09-30","0000002969"],["ABNB","Airbnb","Hotels, Resorts & Cruise Lines",12241.0,2544.0,2511.0,22208.0,8199.0,4646.0,623.0,null,"2025-12-31","0001559720"],["AKAM","Akamai Technologies","Internet Services & Infrastructure",4208.2,566.9,452.0,11479.6,4977.4,1518.8,147.0,3.07,"2025-12-31","0001086222"],["ALB","Albemarle Corporation","Specialty Chemicals",5142.7,-367.1,-510.6,16374.2,9533.4,1282.3,117.7,-5.76,"2025-12-31","0000915913"],["ARE","Alexandria Real Estate Equities","Office REITs",3026.6,null,-1429.6,34081.8,15470.1,1414.0,170.3,-8.44,"2025-12-31","0001035443"],["ALGN","Align Technology","Health Care Supplies",4035.0,545.8,410.4,6233.7,4049.1,593.2,72.6,5.65,"2025-12-31","0001097149"],["ALLE","Allegion","Building Products",4067.3,859.5,643.8,5223.7,2067.6,783.8,86.6,7.44,"2025-12-31","0001579241"],["LNT","Alliant Energy","Electric Utilities",4362.0,1025.0,810.0,24991.0,7334.0,1169.0,257.8,3.14,"2025-12-31","0000352541"],["ALL","Allstate","Property & Casualty Insurance",67685.0,null,10282.0,119758.0,30610.0,10110.0,267.1,38.06,"2025-12-31","0000899051"],["GOOGL","Alphabet Inc. (Class A)","Interactive Media & Services",402836.0,129039.0,132170.0,595281.0,415265.0,164713.0,12230.0,10.81,"2025-12-31","0001652044"],["GOOG","Alphabet Inc. (Class C)","Interactive Media & Services",402836.0,129039.0,132170.0,595281.0,415265.0,164713.0,12230.0,10.81,"2025-12-31","0001652044"],["MO","Altria","Tobacco",23279.0,9899.0,6947.0,35017.0,-3502.0,9290.0,1683.0,4.12,"2025-12-31","0000764180"],["AMZN","Amazon","Broadline Retail",716924.0,79975.0,77670.0,818042.0,411065.0,139514.0,10827.0,7.17,"2025-12-31","0001018724"],["AMCR","Amcor","Paper & Plastic Packaging Products & Materials",23506.0,1899.0,1106.0,37095.0,11790.0,2151.0,463.8,2.38,"2026-06-30","0001748790"],["AEE","Ameren","Multi-Utilities",8799.0,2026.0,1456.0,48476.0,13401.0,3353.0,272.2,5.35,"2025-12-31","0001002910"],["AEP","American Electric Power","Electric Utilities",21876.0,5319.0,3580.0,114460.0,31138.0,6944.0,537.5,6.66,"2025-12-31","0000004904"],["AXP","American Express","Consumer Finance",72229.0,null,10833.0,300052.0,33474.0,18428.0,696.0,15.38,"2025-12-31","0000004962"],["AIG","American International Group","Multi-line Insurance",26775.0,null,3096.0,161254.0,41139.0,3314.0,570.3,5.43,"2025-12-31","0000005272"],["AMT","American Tower","Telecom Tower REITs",10644.6,4845.8,2529.5,63190.4,3652.5,5464.0,468.8,5.4,"2025-12-31","0001053507"],["AWK","American Water Works","Water Utilities",5140.0,1879.0,1111.0,35442.0,10837.0,2059.0,195.0,5.69,"2025-12-31","0001410636"],["AMP","Ameriprise Financial","Asset Management & Custody Banks",18911.0,null,3563.0,190904.0,6549.0,8323.0,98.2,36.28,"2025-12-31","0000820027"],["AME","Ametek","Electrical Components & Equipment",7401.1,1910.3,1480.1,16067.5,10628.8,1801.8,231.3,6.4,"2025-12-31","0001037868"],["AMGN","Amgen","Biotechnology",36751.0,9080.0,7711.0,90586.0,8658.0,9958.0,542.0,14.23,"2025-12-31","0000318154"],["APH","Amphenol","Electronic Components",23094.7,5868.6,4270.3,36236.9,13413.1,5374.7,1277.5,3.34,"2025-12-31","0000820313"],["ADI","Analog Devices","Semiconductors",15179.0,5858.2,4997.4,51526.7,33908.7,6185.5,489.3,10.21,"2026-10-31","0000006281"],["AON","Aon plc","Insurance Brokers",17181.0,4344.0,3695.0,50784.0,9352.0,3481.0,217.1,17.02,"2025-12-31","0000315293"],["APA","APA Corporation","Oil & Gas Exploration & Production",null,3087.0,1434.0,17761.0,6093.0,4545.0,359.0,3.99,"2025-12-31","0001841666"],["APO","Apollo Global Management","Asset Management & Custody Banks",32049.0,null,3492.0,460949.0,23341.0,7246.0,593.7,5.54,"2025-12-31","0001858681"],["AAPL","Apple Inc.","Technology Hardware, Storage & Peripherals",478834.0,158063.0,132175.0,404548.0,112093.0,145097.0,14720.3,8.98,"2026-09-26","0000320193"],["AMAT","Applied Materials","Semiconductor Materials & Equipment",34446.0,11087.0,10088.0,45400.0,26106.0,8868.0,799.0,12.62,"2026-10-25","0000006951"],["APP","AppLovin","Advertising",5480.7,4151.9,3333.8,7259.6,2134.7,3971.1,342.0,9.75,"2025-12-31","0001751008"],["APTV","Aptiv","Automotive Parts & Equipment",20398.0,1184.0,165.0,23413.0,9207.0,2185.0,220.8,0.75,"2025-12-31","0001521332"],["ACGL","Arch Capital Group","Property & Casualty Insurance",19929.0,null,4399.0,79241.0,24206.0,6172.0,375.9,11.6,"2025-12-31","0000947484"],["ADM","Archer Daniels Midland","Agricultural Products & Services",80269.0,null,1078.0,52389.0,22740.0,5452.0,484.0,2.23,"2025-12-31","0000007084"],["ARES","Ares Management","Asset Management & Custody Banks",5601.5,null,527.4,28633.4,4275.5,3267.0,null,null,"2025-12-31","0001176948"],["ANET","Arista Networks","Communications Equipment",9005.7,3856.1,3511.4,19448.6,12370.5,4371.9,1275.7,2.75,"2025-12-31","0001596532"],["AJG","Arthur J. Gallagher & Co.","Insurance Brokers",13942.0,null,1494.0,70665.0,23321.0,1930.0,null,5.74,"2025-12-31","0000354190"],["AIZ","Assurant","Multi-line Insurance",12814.3,null,872.7,36289.6,5871.6,1833.9,51.1,16.93,"2025-12-31","0001267238"],["T","AT&T","Integrated Telecommunication Services",125648.0,24162.0,21953.0,420198.0,126491.0,40284.0,7179.0,3.04,"2025-12-31","0000732717"],["ATO","Atmos Energy","Gas Utilities",4980.3,1859.3,1426.5,32438.3,15431.4,2075.6,168.0,8.49,"2026-09-30","0000731802"],["ADSK","Autodesk","Application Software",7206.0,1578.0,1124.0,12467.0,3045.0,2452.0,215.0,5.23,"2026-01-31","0000769397"],["ADP","Automatic Data Processing","Human Resource & Employment Services",21947.4,null,4413.5,63193.3,6031.2,5441.2,403.3,10.94,"2026-06-30","0000008670"],["AZO","AutoZone","Automotive Retail",20338.6,3723.3,2572.8,21630.5,-2502.5,3249.1,16.9,152.55,"2026-08-29","0000866787"],["AVY","Avery Dennison","Paper & Plastic Packaging Products & Materials",8855.5,null,688.0,8801.7,2242.1,881.4,78.3,8.79,"2025-12-31","0000008818"],["AXON","Axon Enterprise","Aerospace & Defense",2779.5,-62.1,124.7,7000.3,3242.7,211.3,82.4,1.51,"2025-12-31","0001069183"],["BKR","Baker Hughes","Oil & Gas Equipment & Services",27733.0,null,2588.0,40881.0,18834.0,3810.0,null,null,"2025-12-31","0001701605"],["BALL","Ball Corporation","Metal, Glass & Plastic Containers",13161.0,null,912.0,19524.0,5421.0,1262.0,276.0,3.3,"2025-12-31","0000009389"],["BAC","Bank of America","Diversified Banks",113097.0,null,30509.0,3411738.0,303243.0,12613.0,7680.9,3.81,"2025-12-31","0000070858"],["BAX","Baxter International","Health Care Equipment",11244.0,-308.0,-957.0,20055.0,6129.0,845.0,513.0,-1.87,"2025-12-31","0000010456"],["BDX","Becton Dickinson","Health Care Equipment",19457.0,2257.0,1145.0,50791.0,24682.0,3605.0,279.9,4.09,"2026-09-30","0000010795"],["BRK.B","Berkshire Hathaway","Multi-Sector Holdings",371444.0,null,66968.0,1222176.0,717419.0,45969.0,null,null,"2025-12-31","0001067983"],["BBY","Best Buy","Computer & Electronics Retail",41691.0,1389.0,1069.0,14670.0,2964.0,1962.0,212.1,5.04,"2026-01-31","0000764478"],["BIIB","Biogen","Biotechnology",9890.6,null,1292.9,29439.5,18256.8,2204.6,147.1,8.79,"2025-12-31","0000875045"],["BLK","BlackRock","Asset Management & Custody Banks",24216.0,7045.0,5553.0,169998.0,55888.0,3927.0,160.9,35.31,"2025-12-31","0002012383"],["BX","Blackstone Inc.","Asset Management & Custody Banks",14450.3,null,3019.2,47709.0,8665.5,4663.2,780.2,3.87,"2025-12-31","0001393818"],["XYZ","Block, Inc.","Transaction & Payment Processing Services",24193.7,1708.4,1305.6,39549.9,22204.3,2579.7,622.8,2.1,"2025-12-31","0001512673"],["BE","Bloom Energy","Electrical Components & Equipment",2024.0,72.8,-88.4,4396.7,768.6,113.9,240.4,-0.37,"2025-12-31","0001664703"],["BNY","BNY Mellon","Asset Management & Custody Banks",20080.0,null,5549.0,472300.0,44313.0,6730.0,716.7,7.4,"2025-12-31","0001390777"],["BA","Boeing","Aerospace & Defense",89463.0,4281.0,2235.0,168235.0,5454.0,1065.0,762.3,2.48,"2025-12-31","0000012927"],["BKNG","Booking Holdings","Hotels, Resorts & Cruise Lines",26917.0,8825.0,5404.0,29264.0,-5578.0,9409.0,32.6,165.57,"2025-12-31","0001075531"],["BSX","Boston Scientific","Health Care Equipment",20074.0,3613.0,2898.0,43673.0,24233.0,4534.0,1494.5,1.94,"2025-12-31","0000885725"],["BMY","Bristol Myers Squibb","Pharmaceuticals",48194.0,null,7054.0,90038.0,18473.0,14156.0,2039.0,3.46,"2025-12-31","0000014272"],["AVGO","Broadcom","Semiconductors",63887.0,25484.0,23126.0,171092.0,81292.0,27537.0,4853.0,4.77,"2025-11-02","0001730168"],["BR","Broadridge Financial Solutions","Data Processing & Outsourced Services",7476.8,1300.6,1124.3,8945.3,2840.5,1345.6,117.1,9.6,"2026-06-30","0001383312"],["BRO","Brown & Brown","Insurance Brokers",5902.0,null,1054.0,29991.0,12573.0,1450.0,313.0,3.16,"2025-12-31","0000079282"],["BF.B","Brown\u2013Forman","Distillers & Vintners",3928.0,1001.0,715.0,7894.0,4020.0,1000.0,466.7,1.53,"2026-04-30","0000014693"],["BG","Bunge Global","Agricultural Products & Services",70329.0,null,816.0,44528.0,15904.0,844.0,166.5,4.91,"2025-12-31","0001996862"],["BXP","BXP, Inc.","Office REITs",3482.3,null,276.8,26166.2,5147.2,1245.2,158.9,1.74,"2025-12-31","0001037540"],["CHRW","C.H. Robinson","Air Freight & Logistics",16232.8,795.0,587.1,5058.4,1845.6,914.5,121.5,4.83,"2025-12-31","0001043277"],["CDNS","Cadence Design Systems","Application Software",5296.8,1492.0,1108.9,10153.1,5474.2,1728.8,273.3,4.06,"2025-12-31","0000813672"],["CPT","Camden Property Trust","Multi-Family Residential REITs",1573.5,null,384.5,9043.0,4362.5,826.6,108.4,3.54,"2025-12-31","0000906345"],["COF","Capital One","Consumer Finance",53434.0,null,2453.0,669009.0,113616.0,27718.0,541.3,4.03,"2025-12-31","0000927628"],["CAH","Cardinal Health","Health Care Distributors",254248.0,2613.0,1714.0,57299.0,-2883.0,5174.0,237.0,7.23,"2026-06-30","0000721371"],["CCL","Carnival Corporation","Hotels, Resorts & Cruise Lines",26622.0,4483.0,2760.0,51687.0,12284.0,6218.0,1402.0,2.02,"2025-11-30","0000815097"],["CARR","Carrier Global","Building Products",21747.0,2172.0,1484.0,37190.0,14128.0,2513.0,862.4,1.72,"2025-12-31","0001783180"],["CVNA","Carvana","Automotive Retail",20322.0,1881.0,1407.0,13201.0,3441.0,1036.0,224.3,8.45,"2025-12-31","0001690820"],["CASY","Casey's","Food Retail",17561.1,null,714.4,8936.1,3951.7,1377.5,37.3,19.16,"2026-04-30","0000726958"],["CAT","Caterpillar Inc.","Construction Machinery & Heavy Transportation Equipment",67589.0,11151.0,8884.0,98585.0,21318.0,11739.0,472.3,18.81,"2025-12-31","0000018230"],["CBOE","Cboe Global Markets","Financial Exchanges & Data",4714.2,1467.1,1100.0,9305.3,5138.3,1752.6,105.1,10.42,"2025-12-31","0001374310"],["CBRE","CBRE Group","Real Estate Services",40550.0,1753.0,1157.0,30877.0,8878.0,1559.0,300.8,3.85,"2025-12-31","0001138118"],["CDW","CDW Corporation","Technology Distributors",22424.1,1655.6,1066.6,16028.2,2606.1,1205.2,132.1,8.08,"2025-12-31","0001402057"],["COR","Cencora","Health Care Distributors",337397.3,3930.1,3483.9,87105.0,3487.0,4790.2,194.1,17.95,"2026-09-30","0001140859"],["CNC","Centene Corporation","Managed Health Care",194777.0,-7623.0,-6674.0,76747.0,19953.0,5088.0,493.1,-13.53,"2025-12-31","0001071739"],["CNP","CenterPoint Energy","Multi-Utilities",9357.0,2110.0,1052.0,46534.0,11153.0,2486.0,655.6,1.6,"2025-12-31","0001130310"],["CF","CF Industries","Fertilizers & Agricultural Chemicals",7084.0,2300.0,1455.0,14088.0,4838.0,2752.0,162.2,8.97,"2025-12-31","0001324404"],["CRL","Charles River Laboratories","Life Sciences Tools & Services",4015.4,25.2,-144.3,7135.4,3164.6,737.6,49.6,-2.91,"2025-12-27","0001100682"],["SCHW","Charles Schwab Corporation","Investment Banking & Brokerage",23921.0,null,8852.0,490995.0,49425.0,9311.0,1809.0,4.65,"2025-12-31","0000316709"],["CHTR","Charter Communications","Cable & Satellite",54774.0,12908.0,4987.0,154213.0,16054.0,16077.0,137.7,36.21,"2025-12-31","0001091667"],["CVX","Chevron Corporation","Integrated Oil & Gas",189031.0,null,12299.0,324012.0,186450.0,33939.0,1856.0,6.63,"2025-12-31","0000093410"],["CMG","Chipotle Mexican Grill","Restaurants",11925.6,1935.8,1535.8,8994.5,2830.6,2113.9,1342.6,1.14,"2025-12-31","0001058090"],["CB","Chubb Limited","Property & Casualty Insurance",59402.0,null,10310.0,272327.0,73757.0,12816.0,401.5,25.68,"2025-12-31","0000896159"],["CHD","Church & Dwight","Household Products",6203.2,1077.6,736.8,8912.4,4002.2,1215.4,244.3,3.02,"2025-12-31","0000313927"],["CIEN","Ciena","Communications Equipment",6466.5,965.5,848.6,8239.5,3138.0,943.9,146.1,5.81,"2026-10-31","0000936395"],["CI","Cigna","Health Care Services",274900.0,9200.0,5957.0,157919.0,41713.0,9601.0,268.6,22.18,"2025-12-31","0001739940"],["CINF","Cincinnati Financial","Property & Casualty Insurance",12631.0,null,2393.0,41002.0,15911.0,3112.0,157.7,15.17,"2025-12-31","0000020286"],["CTAS","Cintas","Diversified Support Services",11264.8,2606.5,2000.0,10529.1,5139.9,2276.3,406.2,4.91,"2026-05-31","0000723254"],["CSCO","Cisco","Communications Equipment",63325.0,15368.0,13267.0,129637.0,50285.0,14177.0,3987.0,3.33,"2026-07-25","0000858877"],["C","Citigroup","Diversified Banks",85225.0,null,14306.0,2657202.0,212291.0,-67632.0,1873.1,6.99,"2025-12-31","0000831001"],["CFG","Citizens Financial Group","Regional Banks",8247.0,null,1831.0,226351.0,26317.0,2211.0,436.9,3.86,"2025-12-31","0000759944"],["CLX","Clorox","Household Products",7104.0,null,810.0,5561.0,321.0,981.0,124.3,6.52,"2025-06-30","0000021076"],["CME","CME Group","Financial Exchanges & Data",6520.6,4229.5,4072.2,198424.2,28728.2,4277.1,360.3,11.16,"2025-12-31","0001156375"],["CMS","CMS Energy","Multi-Utilities",8539.0,1727.0,1071.0,39941.0,9144.0,2235.0,301.0,3.53,"2025-12-31","0000811156"],["KO","Coca-Cola Company (The)","Soft Drinks & Non-alcoholic Beverages",47941.0,13762.0,13107.0,104816.0,32169.0,7408.0,4313.0,3.04,"2025-12-31","0000021344"],["CTSH","Cognizant","IT Consulting & Other Services",21108.0,3389.0,2230.0,20692.0,15015.0,2883.0,489.0,4.56,"2025-12-31","0001058290"],["COHR","Coherent Corp.","Electronic Components",7118.2,null,805.0,18299.9,10903.5,79.5,195.4,4.12,"2026-06-30","0000820318"],["COIN","Coinbase","Financial Exchanges & Data",7181.3,1435.4,1260.3,29671.8,14793.1,2426.4,287.2,4.45,"2025-12-31","0001679788"],["CL","Colgate-Palmolive","Household Products",20382.0,3306.0,2132.0,16330.0,54.0,4198.0,811.1,2.63,"2025-12-31","0000021665"],["CMCSA","Comcast","Cable & Satellite",123707.0,20672.0,19998.0,272631.0,96903.0,33643.0,3709.0,5.39,"2025-12-31","0001166691"],["FIX","Comfort Systems USA","Construction & Engineering",9101.6,1314.6,1022.6,6441.2,2448.8,1186.4,35.4,28.88,"2025-12-31","0001035983"],["COP","ConocoPhillips","Oil & Gas Exploration & Production",58944.0,null,7988.0,121939.0,64487.0,19796.0,1253.4,6.35,"2025-12-31","0001163165"],["ED","Consolidated Edison","Multi-Utilities",16918.0,2935.0,2023.0,74603.0,24190.0,4800.0,358.7,5.64,"2025-12-31","0001047862"],["STZ","Constellation Brands","Distillers & Vintners",9139.0,2721.4,1686.7,21900.5,8082.4,2669.0,null,null,"2026-02-28","0000016918"],["CEG","Constellation Energy","Electric Utilities",25533.0,3086.0,2319.0,57249.0,14517.0,4237.0,314.0,7.4,"2025-12-31","0001868275"],["COO","Cooper Companies (The)","Health Care Supplies",4246.3,587.8,596.6,12632.5,8285.9,769.8,193.9,3.08,"2026-10-31","0000711404"],["CPRT","Copart","Diversified Support Services",4666.2,1652.6,1484.3,10027.8,9097.3,1604.5,956.9,1.55,"2026-07-31","0000900075"],["GLW","Corning Inc.","Electronic Components",15629.0,2279.0,1596.0,30976.0,11807.0,2695.0,871.0,1.83,"2025-12-31","0000024741"],["CPAY","Corpay","Transaction & Payment Processing Services",4528.4,1994.1,1069.8,26408.1,3883.9,1499.9,71.1,15.03,"2025-12-31","0001175454"],["CSGP","CoStar Group","Real Estate Services",3247.0,-72.0,7.0,10538.0,8334.0,430.0,420.7,0.02,"2025-12-31","0001057352"],["COST","Costco","Consumer Staples Merchandise Retail",303154.0,11685.0,9226.0,89045.0,35803.0,15817.0,444.4,20.76,"2026-08-30","0000909832"],["CRH","CRH plc","Construction Materials",37447.0,5440.0,3753.0,58329.0,24004.0,5625.0,677.0,5.51,"2025-12-31","0000849395"],["CRWD","CrowdStrike","Systems Software",4812.0,-293.3,-162.5,11086.7,4428.4,1612.3,250.6,-0.65,"2026-01-31","0001535527"],["CCI","Crown Castle","Telecom Tower REITs",4264.0,2075.0,444.0,31518.0,-1635.0,3057.0,437.0,1.01,"2025-12-31","0001051470"],["CSX","CSX Corporation","Rail Transportation",14092.0,4521.0,2889.0,43682.0,13160.0,4613.0,1873.0,1.54,"2025-12-31","0000277948"],["CMI","Cummins","Construction Machinery & Heavy Transportation Equipment",33670.0,4025.0,2843.0,33992.0,12349.0,3621.0,138.7,20.5,"2025-12-31","0000026172"],["CVS","CVS Health","Health Care Services",402067.0,4660.0,1768.0,253538.0,75214.0,10639.0,1271.0,1.39,"2025-12-31","0000064803"],["DHI","D. R. Horton","Homebuilding",33043.4,null,2889.4,34818.3,23109.5,3507.2,285.8,10.11,"2026-09-30","0000882184"],["DHR","Danaher Corporation","Life Sciences Tools & Services",24568.0,4690.0,3614.0,83464.0,52534.0,6416.0,716.1,5.05,"2025-12-31","0000313616"],["DRI","Darden Restaurants","Restaurants",13210.9,1582.8,1206.7,12862.4,2207.5,1853.1,116.3,10.38,"2026-05-31","0000940944"],["DDOG","Datadog","Application Software",3427.2,-44.4,107.7,6643.8,3732.2,1050.1,363.5,0.31,"2025-12-31","0001561550"],["DVA","DaVita","Health Care Services",13643.1,2043.6,746.8,17480.1,-651.1,1886.5,75.9,9.84,"2025-12-31","0000927066"],["DECK","Deckers Brands","Footwear",5472.3,1262.9,1024.1,3687.8,2499.6,1182.0,145.8,7.02,"2026-03-31","0000910521"],["DE","Deere & Company","Agricultural & Farm Machinery",45684.0,null,5027.0,105996.0,25950.0,7459.0,271.7,18.5,"2025-11-02","0000315189"],["DELL","Dell Technologies","Technology Hardware, Storage & Peripherals",113538.0,8149.0,5936.0,101286.0,-2470.0,11185.0,684.0,8.68,"2026-01-30","0001571996"],["DAL","Delta Air Lines","Passenger Airlines",63364.0,5822.0,5005.0,81317.0,20853.0,8342.0,654.0,7.66,"2025-12-31","0000027904"],["DVN","Devon Energy","Oil & Gas Exploration & Production",17188.0,null,2642.0,31599.0,15528.0,6711.0,633.0,4.17,"2025-12-31","0001090012"],["DXCM","Dexcom","Health Care Equipment",4662.0,911.8,836.3,6339.9,2746.0,1440.7,405.5,2.09,"2025-12-31","0001093557"],["FANG","Diamondback Energy","Oil & Gas Exploration & Production",15026.0,1266.0,1664.0,71059.0,36972.0,8758.0,289.1,5.73,"2025-12-31","0001539838"],["DLR","Digital Realty","Data Center REITs",6112.7,658.5,1308.6,49410.5,22925.7,2412.1,347.8,3.58,"2025-12-31","0001297996"],["DG","Dollar General","Consumer Staples Merchandise Retail",42724.4,2203.7,1512.3,30963.7,8512.0,3634.5,220.8,6.85,"2026-01-30","0000029534"],["DLTR","Dollar Tree","Consumer Staples Merchandise Retail",19411.8,1653.1,1282.5,13466.2,3754.9,2190.7,206.3,6.22,"2026-01-31","0000935703"],["D","Dominion Energy","Multi-Utilities",16506.0,4414.0,2998.0,115857.0,29083.0,5361.0,855.3,3.45,"2025-12-31","0000715957"],["DPZ","Domino's","Restaurants",4940.0,954.0,601.7,1716.5,-3901.1,792.1,34.2,17.57,"2025-12-28","0001286681"],["DASH","DoorDash","Specialized Consumer Services",13717.0,723.0,935.0,19659.0,10033.0,2431.0,439.7,2.13,"2025-12-31","0001792789"],["DOV","Dover Corporation","Industrial Machinery & Supplies & Components",8092.6,1373.4,1094.0,13422.4,7405.2,1338.0,137.8,7.94,"2025-12-31","0000029905"],["DOW","Dow Inc.","Commodity Chemicals",39968.0,null,-2623.0,58538.0,16008.0,1032.0,711.6,-3.7,"2025-12-31","0001751788"],["DTE","DTE Energy","Multi-Utilities",15814.0,2374.0,1462.0,54066.0,12303.0,3409.0,207.0,7.03,"2025-12-31","0000936340"],["DUK","Duke Energy","Electric Utilities",32237.0,8626.0,4968.0,195736.0,51842.0,12330.0,777.0,6.31,"2025-12-31","0001326160"],["DD","DuPont","Industrial Conglomerates",6849.0,null,-779.0,21575.0,13919.0,560.0,419.2,-1.86,"2025-12-31","0001666700"],["ETN","Eaton Corporation","Electrical Components & Equipment",27448.0,null,4087.0,41251.0,19425.0,4472.0,391.2,10.45,"2025-12-31","0001551182"],["EBAY","eBay Inc.","Broadline Retail",11100.0,2277.0,2031.0,17610.0,4615.0,1959.0,468.0,4.34,"2025-12-31","0001065088"],["ECHO","EchoStar","Wireless Telecommunication Services",15005.0,-17723.1,-14497.2,43016.4,5765.8,-99.4,287.6,-50.41,"2025-12-31","0001415404"],["ECL","Ecolab","Specialty Chemicals",16081.2,2737.6,2075.6,24696.3,9770.8,2952.6,285.2,7.28,"2025-12-31","0000031462"],["EIX","Edison International","Electric Utilities",19317.0,7093.0,4459.0,94026.0,17579.0,5800.0,386.0,11.55,"2025-12-31","0000827052"],["EW","Edwards Lifesciences","Health Care Equipment",6067.6,1264.2,1073.5,13697.2,10337.6,1595.2,585.8,1.83,"2025-12-31","0001099800"],["ELV","Elevance Health","Managed Health Care",199125.0,7199.0,5662.0,121494.0,43882.0,4290.0,224.6,25.21,"2025-12-31","0001156039"],["EME","Emcor","Construction & Engineering",16986.4,1713.4,1272.8,9291.4,3673.9,1302.1,45.1,28.19,"2025-12-31","0000105634"],["EMR","Emerson Electric","Electrical Components & Equipment",18982.0,null,2691.0,41814.0,20740.0,3978.0,562.0,4.79,"2026-09-30","0000032604"],["ETR","Entergy","Electric Utilities",12946.7,3202.3,1773.3,71890.7,16923.1,5150.7,450.2,3.91,"2025-12-31","0000065984"],["EOG","EOG Resources","Oil & Gas Exploration & Production",22632.0,6385.0,4980.0,51799.0,29833.0,10044.0,546.0,9.12,"2025-12-31","0000821189"],["EQT","EQT Corporation","Oil & Gas Exploration & Production",8644.2,3249.6,2039.2,41792.9,23752.7,5126.0,615.7,3.31,"2025-12-31","0000033213"],["EFX","Equifax","Research & Consulting Services",6074.5,1095.2,660.3,11864.2,4604.3,1615.7,124.1,5.32,"2025-12-31","0000033185"],["EQIX","Equinix","Data Center REITs",9217.0,1848.0,1350.0,40141.0,14156.0,3911.0,98.1,13.76,"2025-12-31","0001101239"],["ERIE","Erie Indemnity","Insurance Brokers",4067.3,717.2,559.3,3355.5,2283.4,686.7,null,null,"2025-12-31","0000922621"],["ESS","Essex Property Trust","Multi-Family Residential REITs",1887.3,899.3,669.7,13159.0,5541.4,1074.4,64.4,10.4,"2025-12-31","0000920522"],["EL","Est\u00e9e Lauder Companies (The)","Personal Care Products",15049.0,780.0,182.0,19762.0,3806.0,1773.0,364.8,0.5,"2026-06-30","0001001250"],["EG","Everest Group","Reinsurance",17496.0,null,1591.0,62514.0,15461.0,3068.0,41.6,37.8,"2025-12-31","0001095073"],["EVRG","Evergy","Electric Utilities",5961.6,1532.9,855.6,33948.5,10221.3,2045.2,233.6,3.66,"2025-12-31","0001711269"],["P","Everpure","Technology Hardware, Storage & Peripherals",3662.8,114.8,188.2,4674.3,1445.7,880.1,343.0,0.55,"2026-02-01","0001474432"],["ES","Eversource Energy","Electric Utilities",13547.2,2988.6,1692.4,63786.7,16197.3,4113.6,371.3,4.56,"2025-12-31","0000072741"],["EXC","Exelon","Electric Utilities",24258.0,5148.0,2768.0,116570.0,28798.0,6254.0,1012.0,null,"2025-12-31","0001109357"],["EXE","Expand Energy","Oil & Gas Exploration & Production",12124.0,2471.0,1819.0,28287.0,18578.0,4575.0,240.4,7.57,"2025-12-31","0000895126"],["EXPE","Expedia Group","Hotels, Resorts & Cruise Lines",14733.0,1871.0,1294.0,24452.0,1284.0,3880.0,131.9,9.81,"2025-12-31","0001324424"],["EXPD","Expeditors International","Air Freight & Logistics",11069.0,1052.5,810.3,4893.6,2355.6,1006.5,136.2,5.95,"2025-12-31","0000746515"],["EXR","Extra Space Storage","Self-Storage REITs",3377.5,1412.7,974.0,29264.0,13433.2,1850.2,211.9,4.59,"2025-12-31","0001289490"],["XOM","ExxonMobil","Integrated Oil & Gas",332238.0,null,28844.0,448980.0,259386.0,51970.0,null,6.7,"2025-12-31","0000034088"],["FFIV","F5, Inc.","Communications Equipment",3416.7,818.2,722.1,7062.1,4005.3,959.5,57.7,12.52,"2026-09-30","0001048695"],["FDS","FactSet","Financial Exchanges & Data",2476.3,700.0,533.5,4140.0,2001.9,822.2,36.6,14.57,"2026-08-31","0001013237"],["FICO","Fair Isaac","Application Software",2534.9,1265.7,835.0,2075.0,-3873.2,1072.1,23.0,36.32,"2026-09-30","0000814547"],["FAST","Fastenal","Trading Companies & Distributors",8200.5,1655.7,1258.4,5052.9,3943.6,1295.9,1150.3,1.09,"2025-12-31","0000815556"],["FRT","Federal Realty Investment Trust","Retail REITs",1279.0,602.2,411.1,9130.5,3248.7,622.4,86.4,4.68,"2025-12-31","0000034903"],["FDX","FedEx","Air Freight & Logistics",94720.0,5463.0,4433.0,98937.0,31647.0,8925.0,239.0,18.55,"2026-05-31","0001048911"],["FDXF","FedEx Freight","Cargo Ground Transportation",8795.0,540.0,655.0,6884.0,-497.0,167.0,149.5,4.38,"2026-05-31","0002082247"],["FERG","Ferguson Enterprises","Trading Companies & Distributors",30762.0,2606.0,1856.0,17729.0,5832.0,1908.0,199.2,9.32,"2025-07-31","0002011641"],["FIS","Fidelity National Information Services","Transaction & Payment Processing Services",10677.0,1741.0,382.0,33488.0,13899.0,2608.0,525.0,0.73,"2025-12-31","0001136893"],["FITB","Fifth Third Bancorp","Regional Banks",9017.0,null,2522.0,214376.0,21724.0,4514.0,672.5,3.53,"2025-12-31","0000035527"],["FSLR","First Solar","Semiconductors",5219.4,1596.9,1528.2,13321.3,9538.0,2057.1,107.5,14.21,"2025-12-31","0001274494"],["FE","FirstEnergy","Electric Utilities",15090.0,2206.0,1020.0,55904.0,12510.0,3700.0,578.0,1.76,"2025-12-31","0001031296"],["FISV","Fiserv","Transaction & Payment Processing Services",21193.0,5818.0,3480.0,80133.0,25792.0,6062.0,549.0,6.34,"2025-12-31","0000798354"],["FLEX","Flex Ltd.","Electronic Manufacturing Services",27914.0,1368.0,880.0,22060.0,5144.0,1685.0,378.0,2.33,"2026-03-31","0000866374"],["F","Ford Motor Company","Automobile Manufacturers",187267.0,-9169.0,-8182.0,289160.0,35952.0,21282.0,3979.0,-2.06,"2025-12-31","0000037996"],["FTNT","Fortinet","Systems Software",6799.6,2084.7,1853.4,10389.2,1237.5,2590.6,764.6,2.42,"2025-12-31","0001262039"],["FTV","Fortive","Industrial Machinery & Supplies & Components",4159.1,720.2,579.2,11737.7,6453.4,1083.2,334.6,1.73,"2025-12-31","0001659166"],["FOXA","Fox Corporation (Class A)","Broadcasting",17126.0,null,1685.0,22482.0,11628.0,1970.0,439.0,3.84,"2026-06-30","0001754301"],["FOX","Fox Corporation (Class B)","Broadcasting",17126.0,null,1685.0,22482.0,11628.0,1970.0,439.0,3.84,"2026-06-30","0001754301"],["BEN","Franklin Resources","Asset Management & Custody Banks",9415.3,1175.9,1075.3,38626.5,11893.0,836.7,515.4,1.97,"2026-09-30","0000038777"],["FCX","Freeport-McMoRan","Copper",25915.0,6518.0,2204.0,58167.0,18899.0,5610.0,1443.0,null,"2025-12-31","0000831259"],["GRMN","Garmin","Consumer Electronics",7245.5,1876.1,1663.9,10993.7,8972.6,1633.4,193.6,8.59,"2025-12-27","0001121788"],["IT","Gartner","IT Consulting & Other Services",6497.2,1025.7,729.2,8085.4,319.9,1290.4,75.6,9.65,"2025-12-31","0000749251"],["GE","GE Aerospace","Aerospace & Defense",45855.0,null,8704.0,130169.0,18677.0,8537.0,1068.0,8.14,"2025-12-31","0000040545"],["GEHC","GE HealthCare","Health Care Equipment",20625.0,2763.0,2084.0,36906.0,10379.0,1987.0,458.0,4.55,"2025-12-31","0001932393"],["GEV","GE Vernova","Heavy Electrical Equipment",38068.0,1388.0,4884.0,63016.0,11178.0,4987.0,276.0,17.69,"2025-12-31","0001996810"],["GEN","Gen Digital","Systems Software",5000.0,2120.0,973.0,15589.0,2611.0,1545.0,619.0,1.57,"2026-04-03","0000849399"],["GNRC","Generac","Heavy Electrical Equipment",4209.1,289.2,159.6,5573.7,2632.4,438.0,59.3,2.69,"2025-12-31","0001474735"],["GD","General Dynamics","Aerospace & Defense",52550.0,5356.0,4210.0,57249.0,25622.0,5120.0,272.4,15.45,"2025-12-31","0000040533"],["GIS","General Mills","Packaged Foods & Meats",18424.6,885.8,-87.6,30016.7,7368.4,2166.2,537.7,-0.16,"2026-05-31","0000040704"],["GM","General Motors","Automobile Manufacturers",185019.0,2909.0,2697.0,281284.0,61119.0,26867.0,973.0,3.27,"2025-12-31","0001467858"],["GPC","Genuine Parts Company","Distributors",24300.1,null,65.9,20795.5,4423.0,890.8,139.2,0.47,"2025-12-31","0000040987"],["GILD","Gilead Sciences","Biotechnology",29443.0,10022.0,8510.0,59023.0,22703.0,10019.0,1255.0,6.78,"2025-12-31","0000882095"],["GPN","Global Payments","Transaction & Payment Processing Services",7705.9,1754.6,1400.1,53338.5,22888.8,2656.6,242.0,5.78,"2025-12-31","0001123360"],["GL","Globe Life","Life & Health Insurance",5994.3,null,1161.2,30813.7,5974.6,1396.4,82.5,14.07,"2025-12-31","0000320335"],["GDDY","GoDaddy","Internet Services & Infrastructure",4951.1,1127.3,875.0,8034.9,215.1,1599.4,140.6,6.22,"2025-12-31","0001609711"],["GS","Goldman Sachs","Investment Banking & Brokerage",58283.0,null,17176.0,1809320.0,124972.0,-45154.0,317.6,51.32,"2025-12-31","0000886982"],["HAL","Halliburton","Oil & Gas Equipment & Services",22184.0,2260.0,1283.0,25010.0,10461.0,2926.0,853.0,null,"2025-12-31","0000045012"],["HIG","Hartford (The)","Property & Casualty Insurance",28368.0,null,3836.0,85997.0,18979.0,5922.0,286.5,13.32,"2025-12-31","0000874766"],["HAS","Hasbro","Leisure Products",5365.9,11.1,-322.4,5552.0,565.5,893.2,140.2,-2.3,"2025-12-28","0000046080"],["HCA","HCA Healthcare","Health Care Facilities",75600.0,null,6784.0,60720.0,-6027.0,12636.0,239.5,28.33,"2025-12-31","0000860730"],["DOC","Healthpeak Properties","Health Care REITs",2822.5,null,71.3,20336.0,7500.1,1252.0,696.0,0.1,"2025-12-31","0000765880"],["HSIC","Henry Schein","Health Care Distributors",13184.0,653.0,398.0,11215.0,3245.0,712.0,121.7,3.27,"2025-12-27","0001000228"],["HSY","Hershey Company (The)","Packaged Foods & Meats",11692.6,1441.5,883.3,13741.3,4636.8,2277.4,null,null,"2025-12-31","0000047111"],["HPE","Hewlett Packard Enterprise","Technology Hardware, Storage & Peripherals",46739.0,4564.0,4433.0,88472.0,27556.0,6566.0,1445.0,3.07,"2026-10-31","0001645590"],["HLT","Hilton Worldwide","Hotels, Resorts & Cruise Lines",12039.0,2693.0,1457.0,16774.0,-5388.0,2129.0,238.0,6.12,"2025-12-31","0001585689"],["HD","Home Depot (The)","Home Improvement Retail",164683.0,20890.0,14156.0,105095.0,12813.0,16325.0,995.0,14.23,"2026-02-01","0000354950"],["HON","Honeywell Technologies","Industrial Conglomerates",37442.0,8127.0,4729.0,73681.0,13904.0,6408.0,642.8,7.36,"2025-12-31","0000773840"],["HRL","Hormel Foods","Packaged Foods & Meats",12063.2,747.0,505.7,13376.2,7891.0,1118.2,551.0,0.92,"2026-10-25","0000048465"],["HST","Host Hotels & Resorts","Hotel & Resort REITs",6114.0,855.0,765.0,13049.0,6558.0,1510.0,694.1,1.1,"2025-12-31","0001070750"],["HWM","Howmet Aerospace","Aerospace & Defense",8252.0,2046.0,1508.0,11179.0,5353.0,1884.0,406.0,3.71,"2025-12-31","0000004281"],["HPQ","HP Inc.","Technology Hardware, Storage & Peripherals",60527.0,3107.0,2425.0,47553.0,527.0,3976.0,926.0,2.62,"2026-10-31","0000047217"],["HUBB","Hubbell Incorporated","Industrial Machinery & Supplies & Components",5844.6,1208.8,887.1,8228.8,3847.9,1029.8,53.5,16.54,"2025-12-31","0000048898"],["HUM","Humana","Managed Health Care",129664.0,2704.0,1188.0,48909.0,17657.0,921.0,120.8,9.84,"2025-12-31","0000049071"],["HBAN","Huntington Bancshares","Regional Banks",8166.0,null,2211.0,225106.0,24342.0,2482.0,1504.8,1.39,"2025-12-31","0000049196"],["HII","Huntington Ingalls Industries","Aerospace & Defense",12484.0,657.0,605.0,12749.0,5073.0,1196.0,39.3,15.39,"2025-12-31","0001501585"],["IBM","IBM","IT Consulting & Other Services",67535.0,null,10593.0,151880.0,32648.0,13193.0,948.7,11.17,"2025-12-31","0000051143"],["IEX","IDEX Corporation","Industrial Machinery & Supplies & Components",3457.5,699.3,483.2,6927.0,4027.5,680.4,75.3,6.41,"2025-12-31","0000832101"],["IDXX","Idexx Laboratories","Health Care Equipment",4303.7,1360.0,1059.5,3350.8,1605.4,1181.8,81.0,13.08,"2025-12-31","0000874716"],["ITW","Illinois Tool Works","Industrial Machinery & Supplies & Components",16044.0,4216.0,3066.0,16148.0,3226.0,3126.0,292.3,10.49,"2025-12-31","0000049826"],["ILMN","Illumina, Inc.","Life Sciences Tools & Services",4343.0,807.0,850.0,6644.0,2723.0,1079.0,156.0,5.45,"2025-12-28","0001110803"],["INCY","Incyte","Biotechnology",5141.2,1514.9,1286.7,6958.0,5167.5,1413.5,200.7,6.41,"2025-12-31","0000879169"],["IR","Ingersoll Rand","Industrial Machinery & Supplies & Components",7650.9,1144.6,581.4,18297.2,10089.8,1355.7,401.0,1.45,"2025-12-31","0001699150"],["PODD","Insulet Corporation","Health Care Equipment",2708.1,473.8,247.1,3190.4,1515.2,569.3,71.9,3.48,"2025-12-31","0001145197"],["INTC","Intel","Semiconductors",52853.0,-2214.0,-267.0,211429.0,114281.0,9697.0,4530.0,-0.06,"2025-12-27","0000050863"],["IBKR","Interactive Brokers","Investment Banking & Brokerage",6205.0,null,984.0,203240.0,5363.0,15811.0,443.9,2.22,"2025-12-31","0001381197"],["ICE","Intercontinental Exchange","Financial Exchanges & Data",12640.0,4929.0,3315.0,136887.0,28915.0,4662.0,575.0,5.77,"2025-12-31","0001571949"],["IFF","International Flavors & Fragrances","Specialty Chemicals",10890.0,-382.0,-361.0,25539.0,14154.0,850.0,256.0,-1.41,"2025-12-31","0000051253"],["IP","International Paper","Paper & Plastic Packaging Products & Materials",23634.0,null,-3516.0,37964.0,14827.0,1698.0,505.7,-6.95,"2025-12-31","0000051434"],["INTU","Intuit","Application Software",21448.0,5884.0,4566.0,36786.0,18992.0,8838.0,277.0,16.46,"2026-07-31","0000896878"],["ISRG","Intuitive Surgical","Health Care Equipment",10064.7,2945.5,2856.0,20458.7,17824.0,3030.5,362.7,7.87,"2025-12-31","0001035267"],["IVZ","Invesco","Asset Management & Custody Banks",6377.1,-695.7,-281.7,27094.0,12231.0,1525.3,455.0,-1.6,"2025-12-31","0000914208"],["INVH","Invitation Homes","Single-Family Residential REITs",2729.3,null,587.9,18680.3,9530.1,1206.2,613.2,0.96,"2025-12-31","0001687229"],["IQV","IQVIA","Life Sciences Tools & Services",16310.0,2182.0,1360.0,29944.0,6503.0,2654.0,173.5,7.84,"2025-12-31","0001478242"],["IRM","Iron Mountain","Other Specialized REITs",6901.7,1163.8,144.6,21125.0,-981.0,1340.0,297.8,0.49,"2025-12-31","0001020569"],["JBHT","J.B. Hunt","Cargo Ground Transportation",11999.1,865.1,598.3,7927.2,3565.1,1678.3,97.7,6.12,"2025-12-31","0000728535"],["SJM","J.M. Smucker Company (The)","Packaged Foods & Meats",9050.9,360.2,-138.7,16219.4,5543.8,1473.6,null,-1.3,"2026-04-30","0000091419"],["JBL","Jabil","Electronic Manufacturing Services",35954.0,1704.0,1042.0,27435.0,1613.0,2002.0,106.9,9.75,"2026-08-31","0000898293"],["JKHY","Jack Henry & Associates","Transaction & Payment Processing Services",2544.3,635.0,502.8,3145.7,2051.9,762.0,72.0,6.98,"2026-06-30","0000779152"],["J","Jacobs Solutions","Construction & Engineering",15776.9,769.7,381.7,12023.7,3345.1,622.6,118.4,3.34,"2026-10-02","0000052988"],["JNJ","Johnson & Johnson","Pharmaceuticals",94193.0,null,26804.0,199210.0,81544.0,24530.0,2429.4,11.03,"2025-12-28","0000200406"],["JCI","Johnson Controls","Building Products",25666.0,null,2853.0,40147.0,13611.0,3872.0,611.0,4.68,"2026-09-30","0000833444"],["JPM","JPMorgan Chase","Diversified Banks",182447.0,null,57048.0,4424900.0,362438.0,-147782.0,2781.5,20.02,"2025-12-31","0000019617"],["KDP","Keurig Dr Pepper","Soft Drinks & Non-alcoholic Beverages",16603.0,3575.0,2079.0,55459.0,25516.0,1991.0,1362.8,1.53,"2025-12-31","0001418135"],["KEY","KeyCorp","Regional Banks",7513.0,null,1829.0,184381.0,20381.0,2208.0,1108.0,1.52,"2025-12-31","0000091576"],["KEYS","Keysight Technologies","Electronic Equipment & Instruments",5375.0,876.0,850.0,11301.0,5881.0,1409.0,173.0,4.91,"2025-10-31","0001601046"],["KMB","Kimberly-Clark","Household Products",16447.0,2351.0,2021.0,17098.0,1502.0,2777.0,333.2,6.07,"2025-12-31","0000055785"],["KIM","Kimco Realty","Retail REITs",2140.1,770.8,584.7,19688.2,10391.8,1120.0,675.3,null,"2025-12-31","0000879101"],["KMI","Kinder Morgan","Oil & Gas Storage & Transportation",16937.0,4724.0,3056.0,72748.0,31162.0,5917.0,2223.0,1.37,"2025-12-31","0001506307"],["KKR","KKR & Co.","Asset Management & Custody Banks",19464.3,null,2370.5,410144.1,30902.6,477.8,null,null,"2025-12-31","0001404912"],["KLAC","KLA Corporation","Semiconductor Materials & Equipment",13579.5,null,4830.8,17951.5,6349.8,4143.1,1319.6,3.66,"2026-06-30","0000319201"],["KHC","Kraft Heinz","Packaged Foods & Meats",24942.0,-4669.0,-5846.0,81786.0,41664.0,4462.0,1187.0,-4.93,"2025-12-27","0001637459"],["KR","Kroger","Food Retail",147642.0,1890.0,1016.0,49953.0,5927.0,7311.0,655.0,1.54,"2026-01-31","0000056873"],["LHX","L3Harris","Aerospace & Defense",null,2110.0,1606.0,41195.0,19635.0,3106.0,188.4,8.53,"2026-01-02","0000202058"],["LH","Labcorp","Health Care Services",13951.7,1384.7,876.5,18392.7,8619.8,1640.5,83.8,10.46,"2025-12-31","0000920148"],["LRCX","Lam Research","Semiconductor Materials & Equipment",23232.7,8199.8,7265.4,23529.7,12470.9,5857.7,1261.1,5.76,"2026-06-28","0000707549"],["LVS","Las Vegas Sands","Casinos & Gaming",13017.0,2818.0,1627.0,21920.0,1590.0,3023.0,693.0,2.35,"2025-12-31","0001300514"],["LDOS","Leidos","Diversified Support Services",17174.0,2109.0,1448.0,13493.0,4916.0,1750.0,130.0,11.14,"2026-01-02","0001336920"],["LEN","Lennar","Homebuilding",34186.9,null,2078.2,34430.4,21959.4,216.8,null,null,"2025-11-30","0000920760"],["LII","Lennox International","Building Products",5195.3,1041.5,805.8,4081.8,1163.1,757.6,35.4,22.79,"2025-12-31","0001069202"],["LLY","Lilly (Eli)","Pharmaceuticals",65179.0,null,20640.0,112476.0,26535.0,16813.0,899.3,22.95,"2025-12-31","0000059478"],["LIN","Linde plc","Industrial Gases",33986.0,8923.0,6898.0,86817.0,38245.0,10350.0,472.2,14.61,"2025-12-31","0001707925"],["LYV","Live Nation Entertainment","Movies & Entertainment",25201.4,1251.2,496.0,22912.5,271.0,1395.3,231.8,-0.24,"2025-12-31","0001335258"],["LMT","Lockheed Martin","Aerospace & Defense",75048.0,7731.0,5017.0,59840.0,6721.0,8557.0,233.5,21.49,"2025-12-31","0000936468"],["L","Loews Corporation","Multi-line Insurance",18454.0,null,1667.0,86348.0,18686.0,3279.0,209.1,7.97,"2025-12-31","0000060086"],["LOW","Lowe's","Home Improvement Retail",86286.0,10153.0,6654.0,54144.0,-9917.0,9864.0,560.0,11.85,"2026-01-30","0000060667"],["LULU","Lululemon Athletica","Apparel, Accessories & Luxury Goods",11102.6,2210.6,1579.2,8456.7,4961.8,1602.5,119.1,13.26,"2026-02-01","0001397187"],["LITE","Lumentum","Communications Equipment",3014.0,524.8,-6935.1,7307.5,4643.9,751.4,74.6,-92.96,"2026-06-27","0001633978"],["LYB","LyondellBasell","Specialty Chemicals",30153.0,-420.0,-738.0,34003.0,10082.0,2262.0,null,-2.34,"2025-12-31","0001489393"],["MTB","M&T Bank","Regional Banks",9690.0,null,2851.0,213510.0,29177.0,3003.0,158.8,17.0,"2025-12-31","0000036270"],["MPC","Marathon Petroleum","Oil & Gas Refining & Marketing",132699.0,8291.0,4047.0,83955.0,17314.0,8253.0,306.0,13.22,"2025-12-31","0001510295"],["MAR","Marriott International","Hotels, Resorts & Cruise Lines",26186.0,4141.0,2601.0,27540.0,-3771.0,3212.0,273.6,9.51,"2025-12-31","0001048286"],["MRSH","Marsh McLennan","Insurance Brokers",26981.0,6223.0,4160.0,58710.0,15315.0,5292.0,494.0,8.43,"2025-12-31","0000062709"],["MLM","Martin Marietta Materials","Construction Materials",6150.0,1437.0,1137.0,18711.0,10032.0,1785.0,60.6,18.77,"2025-12-31","0000916076"],["MRVL","Marvell Technology","Semiconductors",8194.6,1322.9,2670.1,22285.3,14308.4,1750.5,869.7,3.07,"2026-01-31","0001835632"],["MAS","Masco","Building Products",7562.0,1248.0,810.0,5201.0,-185.0,1022.0,210.0,3.86,"2025-12-31","0000062996"],["MA","Mastercard","Transaction & Payment Processing Services",32791.0,18897.0,14947.0,54157.0,7737.0,17648.0,906.0,16.52,"2025-12-31","0001141391"],["MKC","McCormick & Company","Packaged Foods & Meats",6840.3,1070.8,789.4,13200.4,5736.5,962.2,269.4,2.93,"2025-11-30","0000063754"],["MCD","McDonald's","Restaurants",26885.0,12393.0,8563.0,59515.0,-1791.0,10551.0,null,11.95,"2025-12-31","0000063908"],["MCK","McKesson","Health Care Distributors",403430.0,6212.0,4762.0,82323.0,-2172.0,6155.0,124.1,38.38,"2026-03-31","0000927653"],["MDT","Medtronic","Health Care Equipment",36364.0,6467.0,4801.0,93028.0,49463.0,7330.0,1288.1,3.73,"2026-04-24","0001613103"],["MRK","Merck & Co.","Pharmaceuticals",65011.0,null,18254.0,136866.0,52606.0,16472.0,2507.0,7.28,"2025-12-31","0000310158"],["META","Meta Platforms","Interactive Media & Services",200966.0,83276.0,60458.0,366021.0,217243.0,115800.0,2574.0,23.49,"2025-12-31","0001326801"],["MET","MetLife","Life & Health Insurance",77084.0,6137.0,3379.0,745166.0,28398.0,17092.0,673.3,4.71,"2025-12-31","0001099219"],["MTD","Mettler Toledo","Life Sciences Tools & Services",4026.4,null,869.2,3712.6,-23.6,955.8,20.7,42.05,"2025-12-31","0001037646"],["MGM","MGM Resorts","Casinos & Gaming",17537.7,1001.8,205.9,41373.8,2429.9,2529.4,277.3,0.76,"2025-12-31","0000789570"],["MCHP","Microchip Technology","Semiconductors",4713.1,490.1,230.0,14370.1,6432.4,962.1,545.2,0.22,"2026-03-31","0000827054"],["MU","Micron Technology","Semiconductors",133188.0,99340.0,84969.0,195888.0,138378.0,89675.0,1143.0,74.33,"2026-09-03","0000723125"],["MSFT","Microsoft","Systems Software",331839.0,155237.0,133749.0,758376.0,442387.0,182935.0,7453.0,17.95,"2026-06-30","0000789019"],["MAA","Mid-America Apartment Communities","Multi-Family Residential REITs",2209.1,null,446.9,11975.4,5662.9,1078.2,117.1,3.78,"2025-12-31","0000912595"],["MRNA","Moderna","Biotechnology",1944.0,-3074.0,-2822.0,12338.0,8650.0,-1873.0,389.0,-7.26,"2025-12-31","0001682852"],["MDLZ","Mondelez International","Packaged Foods & Meats",38537.0,3548.0,2451.0,71487.0,25838.0,4514.0,1298.0,1.89,"2025-12-31","0001103982"],["MPWR","Monolithic Power Systems","Semiconductors",2790.5,728.6,621.5,4194.2,3531.5,838.2,48.3,12.86,"2025-12-31","0001280452"],["MNST","Monster Beverage","Soft Drinks & Non-alcoholic Beverages",8294.3,2419.4,1905.4,9988.9,8254.1,2098.2,984.5,null,"2025-12-31","0000865752"],["MCO","Moody's Corporation","Financial Exchanges & Data",7718.0,3351.0,2459.0,15830.0,4054.0,2901.0,179.9,13.67,"2025-12-31","0001059556"],["MS","Morgan Stanley","Investment Banking & Brokerage",70645.0,null,16861.0,1420270.0,111632.0,-17889.0,1592.0,10.21,"2025-12-31","0000895421"],["MOS","Mosaic Company (The)","Fertilizers & Agricultural Chemicals",12052.4,821.5,540.7,24480.1,12084.9,824.8,318.9,1.7,"2025-12-31","0001285785"],["MSI","Motorola Solutions","Communications Equipment",11682.0,2988.0,2154.0,19389.0,2410.0,2837.0,169.0,12.75,"2025-12-31","0000068505"],["MSCI","MSCI","Financial Exchanges & Data",3134.5,1713.6,1202.3,5702.5,-2654.5,1588.4,76.6,15.69,"2025-12-31","0001408198"],["NDAQ","Nasdaq, Inc.","Financial Exchanges & Data",8262.0,2331.0,1788.0,31053.0,12227.0,2255.0,578.6,3.09,"2025-12-31","0001120193"],["NTAP","NetApp","Technology Hardware, Storage & Peripherals",6925.0,1674.0,1276.0,10744.0,1351.0,2067.0,201.0,6.35,"2026-04-24","0001002047"],["NFLX","Netflix","Movies & Entertainment",45183.0,13326.6,10981.2,55597.0,26615.5,10149.3,4343.9,2.53,"2025-12-31","0001065280"],["NEM","Newmont","Gold",22669.0,null,7085.0,57121.0,33867.0,10334.0,1108.0,6.39,"2025-12-31","0001164727"],["NWSA","News Corp (Class A)","Publishing",9028.0,null,573.0,15544.0,8526.0,1237.0,558.4,1.03,"2026-06-30","0001564708"],["NWS","News Corp (Class B)","Publishing",9028.0,null,573.0,15544.0,8526.0,1237.0,558.4,1.03,"2026-06-30","0001564708"],["NEE","NextEra Energy","Multi-Utilities",27412.0,8280.0,6835.0,212721.0,54608.0,12485.0,2070.6,3.3,"2025-12-31","0000753308"],["NKE","Nike, Inc.","Apparel, Accessories & Luxury Goods",46398.0,null,3108.0,38410.0,14865.0,2868.0,1481.0,2.1,"2026-05-31","0000320187"],["NI","NiSource","Multi-Utilities",6522.8,1835.3,929.5,35858.7,9450.1,2362.3,474.5,1.95,"2025-12-31","0001111711"],["NDSN","Nordson Corporation","Industrial Machinery & Supplies & Components",2791.7,711.7,484.5,5917.7,3043.6,719.2,56.9,8.51,"2025-10-31","0000072331"],["NSC","Norfolk Southern","Rail Transportation",12180.0,4356.0,2873.0,45236.0,15547.0,4361.0,225.3,12.75,"2025-12-31","0000702165"],["NTRS","Northern Trust","Asset Management & Custody Banks",8086.4,null,1736.9,177132.7,12957.9,5533.5,192.2,8.74,"2025-12-31","0000073124"],["NOC","Northrop Grumman","Aerospace & Defense",41954.0,4511.0,4182.0,51377.0,16674.0,4757.0,143.8,29.08,"2025-12-31","0001133421"],["NCLH","Norwegian Cruise Line Holdings","Hotels, Resorts & Cruise Lines",9827.6,1560.9,423.2,22541.4,2209.9,2089.7,477.7,0.92,"2025-12-31","0001513761"],["NRG","NRG Energy","Independent Power Producers & Energy Traders",30713.0,1845.0,864.0,29140.0,1681.0,1913.0,199.0,4.01,"2025-12-31","0001013871"],["NUE","Nucor","Steel",32494.0,null,1744.0,35104.0,20936.0,3234.0,231.0,7.52,"2025-12-31","0000073309"],["NVDA","Nvidia","Semiconductors",215938.0,130387.0,120067.0,206803.0,157293.0,102718.0,24514.0,4.9,"2026-01-25","0001045810"],["NVR","NVR, Inc.","Homebuilding",10324.0,null,1339.8,5856.9,3864.9,1121.3,3.1,436.55,"2025-12-31","0000906163"],["NXPI","NXP Semiconductors","Semiconductors",12269.0,3047.0,2021.0,26560.0,10056.0,2820.0,254.3,7.95,"2025-12-31","0001413447"],["ORLY","O'Reilly Automotive","Automotive Retail",17782.0,3460.6,2538.2,16538.3,-763.4,2762.0,855.9,2.97,"2025-12-31","0000898173"],["OXY","Occidental Petroleum","Oil & Gas Exploration & Production",21593.0,null,2326.0,84186.0,36034.0,10532.0,1000.1,1.61,"2025-12-31","0000797468"],["OKTA","Okta, Inc.","Application Software",2919.0,149.0,235.0,9710.0,6999.0,884.0,179.3,1.31,"2026-01-31","0001660134"],["ODFL","Old Dominion","Cargo Ground Transportation",5496.4,1361.0,1023.7,5470.2,4311.1,1370.1,211.6,4.84,"2025-12-31","0000878927"],["OMC","Omnicom Group","Advertising",17271.9,444.7,-54.5,54415.3,12045.8,2938.2,204.9,-0.27,"2025-12-31","0000029989"],["ON","ON Semiconductor","Semiconductors",5995.4,84.2,121.0,12524.1,7673.3,1759.8,411.8,0.29,"2025-12-31","0001097864"],["OKE","Oneok","Oil & Gas Storage & Transportation",33629.0,5741.0,3393.0,66641.0,22485.0,5599.0,625.9,5.42,"2025-12-31","0001039684"],["ORCL","Oracle Corporation","Application Software",67357.0,20606.0,17087.0,261759.0,42508.0,31977.0,2914.0,5.83,"2026-05-31","0001341439"],["OTIS","Otis Worldwide","Industrial Machinery & Supplies & Components",14431.0,2133.0,1384.0,10653.0,-5392.0,1596.0,394.9,3.5,"2025-12-31","0001781335"],["PCAR","Paccar","Construction Machinery & Heavy Transportation Equipment",28444.8,null,2375.8,44336.2,19264.0,4415.8,526.8,4.51,"2025-12-31","0000075362"],["PKG","Packaging Corporation of America","Paper & Plastic Packaging Products & Materials",8989.3,1107.0,774.1,10725.5,4598.0,1557.5,89.6,8.58,"2025-12-31","0000075677"],["PLTR","Palantir Technologies","Application Software",4475.4,1414.0,1625.0,8900.4,7387.3,2134.5,2565.2,0.63,"2025-12-31","0001321655"],["PANW","Palo Alto Networks","Systems Software",11480.0,695.0,307.0,48460.0,27492.0,4553.0,764.0,0.4,"2026-07-31","0001327567"],["PH","Parker Hannifin","Industrial Machinery & Supplies & Components",21499.0,5068.0,3648.0,30877.0,15404.0,4364.0,128.1,28.48,"2026-06-30","0000076334"],["PAYX","Paychex","Human Resource & Employment Services",6512.0,2510.5,1760.1,16174.5,3735.1,2556.7,360.0,4.89,"2026-05-31","0000723531"],["PYPL","PayPal","Transaction & Payment Processing Services",33172.0,6065.0,5233.0,80173.0,20256.0,6416.0,968.0,5.41,"2025-12-31","0001633917"],["PNR","Pentair","Industrial Machinery & Supplies & Components",4176.0,857.5,653.8,6868.8,3869.2,814.8,165.5,3.96,"2025-12-31","0000077360"],["PEP","PepsiCo","Soft Drinks & Non-alcoholic Beverages",93925.0,11498.0,8240.0,107399.0,20406.0,12087.0,1373.0,6.0,"2025-12-27","0000077476"],["PFE","Pfizer","Pharmaceuticals",62579.0,null,7771.0,208160.0,86476.0,11704.0,5713.0,1.36,"2025-12-31","0000078003"],["PCG","PG&E Corporation","Multi-Utilities",24935.0,4749.0,2703.0,141611.0,32540.0,8716.0,2202.0,1.18,"2025-12-31","0001004980"],["PM","Philip Morris International","Tobacco",40648.0,14892.0,11348.0,69185.0,-9994.0,12233.0,1558.0,7.26,"2025-12-31","0001413329"],["PSX","Phillips 66","Oil & Gas Refining & Marketing",132376.0,null,4403.0,73680.0,29093.0,4962.0,408.1,10.79,"2025-12-31","0001534701"],["PNW","Pinnacle West Capital","Multi-Utilities",5339.9,1067.6,616.5,30031.6,7046.5,1805.1,122.0,5.05,"2025-12-31","0000764622"],["PNC","PNC Financial Services","Diversified Banks",23099.0,null,6936.0,573572.0,60585.0,4384.0,396.0,16.59,"2025-12-31","0000713676"],["PPG","PPG Industries","Specialty Chemicals",15875.0,null,1576.0,22098.0,7941.0,1941.0,227.1,6.94,"2025-12-31","0000079879"],["PPL","PPL Corporation","Electric Utilities",9042.0,2129.0,1181.0,45244.0,14881.0,2629.0,743.3,1.59,"2025-12-31","0000922224"],["PFG","Principal Financial Group","Life & Health Insurance",15625.5,null,1185.1,341376.5,11883.9,4536.7,225.7,5.25,"2025-12-31","0001126328"],["PG","Procter & Gamble","Personal Care Products",87032.0,19748.0,16046.0,126521.0,54311.0,19556.0,2422.5,6.62,"2026-06-30","0000080424"],["PGR","Progressive Corporation","Property & Casualty Insurance",87671.0,null,11308.0,123039.0,30323.0,17548.0,588.1,19.23,"2025-12-31","0000080661"],["PLD","Prologis","Industrial REITs",8790.1,4357.9,3328.2,98724.3,53193.2,5008.4,956.8,3.56,"2025-12-31","0001045609"],["PRU","Prudential Financial","Life & Health Insurance",60774.0,null,3576.0,773740.0,32438.0,6271.0,353.7,9.99,"2025-12-31","0001137774"],["PTC","PTC Inc.","Application Software",2733.4,896.1,1033.3,6712.6,3412.2,898.6,115.7,8.93,"2026-09-30","0000857005"],["PEG","Public Service Enterprise Group","Electric Utilities",12168.0,2980.0,2111.0,57576.0,16982.0,3298.0,501.0,4.22,"2025-12-31","0000788784"],["PSA","Public Storage","Self-Storage REITs",4824.1,null,1784.3,20208.6,9248.1,3186.4,175.9,9.01,"2025-12-31","0001393311"],["PHM","PulteGroup","Homebuilding",17312.0,null,2218.7,18048.4,12985.4,1871.2,199.5,11.12,"2025-12-31","0000822416"],["Q","Qnity Electronics","Semiconductor Materials & Equipment",4754.0,null,692.0,14070.0,7095.0,1273.0,209.8,3.3,"2025-12-31","0002058873"],["QCOM","Qualcomm","Semiconductors",43120.0,8658.0,13628.0,60829.0,30401.0,11145.0,1073.0,12.7,"2026-09-27","0000804328"],["PWR","Quanta Services","Construction & Engineering",28479.7,1611.5,1028.4,24926.9,8938.2,2230.0,151.3,6.8,"2025-12-31","0001050915"],["DGX","Quest Diagnostics","Health Care Services",11035.0,1556.0,992.0,16225.0,7170.0,1886.0,113.0,8.75,"2025-12-31","0001022079"],["RL","Ralph Lauren Corporation","Apparel, Accessories & Luxury Goods",8114.5,1179.2,941.1,7739.5,2841.4,1154.2,62.3,15.11,"2026-03-28","0001037038"],["RJF","Raymond James Financial","Investment Banking & Brokerage",17539.0,null,2368.0,94430.0,13128.0,2612.0,198.3,11.91,"2026-09-30","0000720005"],["O","Realty Income","Retail REITs",5749.4,null,1058.6,72795.6,39438.7,3994.8,908.3,1.17,"2025-12-31","0000726728"],["RDDT","Reddit","Interactive Media & Services",2202.5,442.0,529.7,3239.2,2929.0,690.9,202.1,2.62,"2025-12-31","0001713445"],["REG","Regency Centers","Retail REITs",1553.5,1123.4,527.5,13001.3,6906.9,827.7,null,null,"2025-12-31","0000910606"],["REGN","Regeneron Pharmaceuticals","Biotechnology",14342.9,3577.9,4504.9,40558.7,31256.9,4978.9,108.6,41.48,"2025-12-31","0000872589"],["RF","Regions Financial Corporation","Regional Banks",7526.0,53.0,2156.0,158814.0,19043.0,2181.0,896.0,2.3,"2025-12-31","0001281761"],["RSG","Republic Services","Environmental & Facilities Services",19027.0,3302.0,2139.2,34366.0,11968.0,4296.0,312.2,6.85,"2025-12-31","0001060391"],["RMD","ResMed","Health Care Equipment",5653.4,1886.7,1523.3,8966.0,6585.4,1805.8,146.1,10.43,"2026-06-30","0000943819"],["RVTY","Revvity","Health Care Equipment",2856.1,356.6,241.2,12168.4,7250.4,582.9,116.6,2.07,"2025-12-28","0000031791"],["HOOD","Robinhood Markets","Investment Banking & Brokerage",4473.0,null,1883.0,38137.0,9151.0,1638.0,918.8,2.05,"2025-12-31","0001783879"],["RKT","Rocket Companies","Commercial & Residential Mortgage Finance",6695.0,null,-68.0,60685.0,22898.0,-3927.0,1322.4,-0.05,"2025-12-31","0001805284"],["ROK","Rockwell Automation","Electrical Components & Equipment",8989.0,null,1409.0,11268.0,3552.0,1958.0,112.0,12.54,"2026-09-30","0001024478"],["ROL","Rollins, Inc.","Environmental & Facilities Services",3761.1,726.1,526.7,3140.5,1374.3,678.1,484.1,1.09,"2025-12-31","0000084839"],["ROP","Roper Technologies","Electronic Equipment & Instruments",7902.5,2235.4,1536.3,34577.0,19881.5,2540.3,108.2,14.2,"2025-12-31","0000882835"],["ROST","Ross Stores","Apparel Retail",22750.6,2707.4,2145.0,15548.7,6187.4,3026.9,324.4,6.61,"2026-01-31","0000745732"],["RCL","Royal Caribbean Group","Hotels, Resorts & Cruise Lines",17935.0,4910.0,4268.0,41619.0,10037.0,6465.0,274.0,15.61,"2025-12-31","0000884887"],["RTX","RTX Corporation","Aerospace & Defense",88603.0,9300.0,6732.0,171079.0,65245.0,10567.0,1356.4,4.96,"2025-12-31","0000101829"],["SPGI","S&P Global","Financial Exchanges & Data",15336.0,6478.0,4471.0,61200.0,31127.0,5651.0,305.1,14.66,"2025-12-31","0000064040"],["CRM","Salesforce","Application Software",41525.0,8331.0,7457.0,112305.0,59142.0,14996.0,956.0,7.8,"2026-01-31","0001108524"],["SNDK","Sandisk","Technology Hardware, Storage & Peripherals",20248.0,12389.0,11433.0,22507.0,15736.0,11671.0,155.0,73.76,"2026-07-03","0002023554"],["SBAC","SBA Communications","Telecom Tower REITs",2815.1,1342.8,1053.6,11575.0,-4853.5,1291.3,107.5,9.8,"2025-12-31","0001034054"],["SLB","Schlumberger","Oil & Gas Equipment & Services",35708.0,null,3374.0,54868.0,26109.0,6489.0,1437.0,2.35,"2025-12-31","0000087347"],["STX","Seagate Technology","Technology Hardware, Storage & Peripherals",12195.0,4094.0,3184.0,9972.0,2167.0,3674.0,229.0,13.9,"2026-07-03","0001137789"],["SRE","Sempra","Multi-Utilities",13702.0,null,1837.0,110878.0,31594.0,4565.0,653.8,2.75,"2025-12-31","0001032208"],["NOW","ServiceNow","Systems Software",13278.0,1824.0,1748.0,26038.0,12964.0,5444.0,1046.7,1.67,"2025-12-31","0001373715"],["SN","SharkNinja","Household Appliances",6399.2,920.3,701.4,5349.4,2676.2,634.1,142.1,4.94,"2025-12-31","0001957132"],["SHW","Sherwin-Williams","Specialty Chemicals",23574.3,null,2568.5,25901.7,4598.3,3451.6,250.4,10.26,"2025-12-31","0000089800"],["SPG","Simon Property Group","Retail REITs",6364.5,3175.4,4627.6,40606.5,5208.3,4136.6,326.4,14.17,"2025-12-31","0001063761"],["SKYD","Skydance","Movies & Entertainment",29213.0,-5269.0,-6190.0,46172.0,16320.0,752.0,664.0,-9.34,"2024-12-31","0002041610"],["SWKS","Skyworks Solutions","Semiconductors",3959.6,216.7,172.1,9436.8,5715.7,549.9,151.0,1.14,"2026-10-02","0000004127"],["SW","Smurfit Westrock","Paper & Plastic Packaging Products & Materials",31179.0,1719.0,699.0,45157.0,18327.0,3392.0,526.0,1.33,"2025-12-31","0002005951"],["SNA","Snap-on","Industrial Machinery & Supplies & Components",5156.1,1327.7,1016.9,8412.3,5931.8,1081.7,53.0,19.19,"2026-01-03","0000091440"],["SOLV","Solventum","Health Care Technology",8325.0,2181.0,1556.0,14294.0,5049.0,369.0,175.3,8.88,"2025-12-31","0001964738"],["SO","Southern Company","Electric Utilities",29553.0,7285.0,4341.0,155720.0,36016.0,9802.0,1109.0,3.92,"2025-12-31","0000092122"],["LUV","Southwest Airlines","Passenger Airlines",28063.0,428.0,441.0,29061.0,7981.0,1842.0,558.0,0.79,"2025-12-31","0000092380"],["SWK","Stanley Black & Decker","Industrial Machinery & Supplies & Components",15130.4,null,401.9,21243.7,9054.6,971.2,151.9,2.65,"2026-01-03","0000093556"],["SBUX","Starbucks","Restaurants",37910.6,3691.1,2526.7,28389.9,-7669.1,4988.4,1143.4,2.21,"2026-09-27","0000829224"],["STT","State Street Corporation","Asset Management & Custody Banks",13944.0,null,2945.0,366047.0,27841.0,11898.0,289.0,9.4,"2025-12-31","0000093751"],["STLD","Steel Dynamics","Steel",18176.6,1476.0,1185.6,16419.8,8957.2,1449.5,148.4,7.99,"2025-12-31","0001022671"],["STE","Steris","Health Care Equipment",5935.9,1101.8,782.3,10737.2,7183.6,1341.4,98.7,7.93,"2026-03-31","0001757898"],["SYK","Stryker Corporation","Health Care Equipment",25116.0,4889.0,3246.0,47844.0,22420.0,5044.0,386.5,8.4,"2025-12-31","0000310764"],["SMCI","Supermicro","Technology Hardware, Storage & Peripherals",39063.1,2770.5,2230.5,29945.5,14479.5,-6809.9,697.3,3.26,"2026-06-30","0001375365"],["SYF","Synchrony Financial","Consumer Finance",18986.0,null,3552.0,119095.0,16766.0,9851.0,373.9,9.28,"2025-12-31","0001601712"],["SNPS","Synopsys","Application Software",7054.2,914.9,1332.2,48224.5,28327.6,1518.6,165.7,8.04,"2025-10-31","0000883241"],["SYY","Sysco","Food Distributors",84553.0,3095.0,1757.0,28397.0,2666.0,2638.0,480.6,3.66,"2026-06-27","0000096021"],["TMUS","T-Mobile US","Wireless Telecommunication Services",88309.0,18279.0,10992.0,219237.0,59203.0,27950.0,1131.1,9.72,"2025-12-31","0001283699"],["TROW","T. Rowe Price","Asset Management & Custody Banks",7314.8,2188.8,2087.1,14341.8,10860.1,1753.4,220.3,9.24,"2025-12-31","0001113169"],["TTWO","Take-Two Interactive","Interactive Home Entertainment",6656.4,-104.2,-298.2,9383.2,3510.9,624.3,null,-1.62,"2026-03-31","0000946581"],["TPR","Tapestry, Inc.","Apparel, Accessories & Luxury Goods",8004.2,1914.4,1527.7,6691.7,692.1,1978.5,210.2,7.27,"2026-06-27","0001116132"],["TRGP","Targa Resources","Oil & Gas Storage & Transportation",17028.3,3331.2,1923.0,25218.4,3067.9,3917.4,216.9,8.49,"2025-12-31","0001389170"],["TGT","Target Corporation","Consumer Staples Merchandise Retail",104780.0,5117.0,3705.0,59490.0,16165.0,6562.0,455.6,8.13,"2026-01-31","0000027419"],["TEL","TE Connectivity","Electronic Manufacturing Services",19885.0,3991.0,3253.0,26672.0,13573.0,4525.0,294.0,11.06,"2026-09-25","0001385157"],["TDY","Teledyne Technologies","Electronic Equipment & Instruments",6115.4,1149.8,894.8,15285.3,10513.9,1191.3,47.4,18.88,"2025-12-28","0001094285"],["TER","Teradyne","Semiconductor Materials & Equipment",3190.0,650.1,554.0,4183.6,2795.8,674.4,159.7,3.47,"2025-12-31","0000097210"],["TSLA","Tesla, Inc.","Automobile Manufacturers",94827.0,4355.0,3794.0,137806.0,82137.0,14747.0,3528.0,1.08,"2025-12-31","0001318605"],["TXN","Texas Instruments","Semiconductors",17682.0,6023.0,5001.0,34585.0,16273.0,7153.0,913.0,5.45,"2025-12-31","0000097476"],["TPL","Texas Pacific Land Corporation","Oil & Gas Exploration & Production",798.2,592.2,481.4,1623.3,1458.9,545.9,69.0,6.97,"2025-12-31","0001811074"],["TXT","Textron","Aerospace & Defense",14799.0,null,921.0,18129.0,7875.0,1312.0,180.3,5.11,"2026-01-03","0000217346"],["TMO","Thermo Fisher Scientific","Life Sciences Tools & Services",44556.0,7746.0,6704.0,110343.0,53407.0,7818.0,378.0,17.74,"2025-12-31","0000097745"],["TJX","TJX Companies","Apparel Retail",60372.0,null,5494.0,35767.0,10190.0,6874.0,1128.0,4.87,"2026-01-31","0000109198"],["TKO","TKO Group Holdings","Movies & Entertainment",4735.2,835.0,195.4,15495.8,3737.4,1285.7,194.0,2.26,"2025-12-31","0001973266"],["TSCO","Tractor Supply","Other Specialty Retail",15524.0,1467.4,1096.1,10933.7,2581.3,1635.3,532.2,2.06,"2025-12-27","0000916365"],["TT","Trane Technologies","Building Products",21321.9,3967.4,2918.6,21420.7,8579.2,3194.5,224.9,12.98,"2025-12-31","0001466258"],["TDG","TransDigm Group","Aerospace & Defense",10557.0,4811.0,2107.0,28014.0,-10000.0,2187.0,57.6,35.51,"2026-09-30","0001260221"],["TRV","Travelers Companies (The)","Property & Casualty Insurance",48828.0,null,6288.0,143708.0,32894.0,10606.0,227.6,27.43,"2025-12-31","0000086312"],["TRMB","Trimble Inc.","Application Software",3587.3,592.0,424.0,9312.0,5836.2,386.2,241.5,1.76,"2026-01-02","0000864749"],["TFC","Truist Financial","Diversified Banks",20319.0,null,5307.0,547538.0,65189.0,5739.0,1302.7,3.82,"2025-12-31","0000092230"],["TWLO","Twilio","Systems Software",5067.2,157.8,33.8,9770.9,7821.5,1003.2,159.8,0.21,"2025-12-31","0001447669"],["TYL","Tyler Technologies","Application Software",2332.3,357.7,315.6,5638.9,3702.8,653.5,43.8,7.2,"2025-12-31","0000860731"],["TSN","Tyson Foods","Packaged Foods & Meats",56419.0,1100.0,453.0,35106.0,17614.0,2433.0,354.0,1.28,"2026-10-03","0000100493"],["USB","U.S. Bancorp","Diversified Banks",28656.0,null,7570.0,692345.0,65193.0,7970.0,1558.0,4.62,"2025-12-31","0000036104"],["UBER","Uber","Passenger Ground Transportation",52017.0,5565.0,10053.0,61802.0,27041.0,10099.0,2119.7,4.73,"2025-12-31","0001543151"],["UDR","UDR, Inc.","Multi-Family Residential REITs",1712.3,553.6,377.7,10605.7,3288.5,902.9,331.1,1.13,"2025-12-31","0000074208"],["ULTA","Ulta Beauty","Other Specialty Retail",12392.8,1533.0,1153.5,6999.3,2803.5,1502.8,45.0,25.64,"2026-01-31","0001403568"],["UNP","Union Pacific Corporation","Rail Transportation",24510.0,9846.0,7138.0,69698.0,18467.0,9290.0,595.9,11.98,"2025-12-31","0000100885"],["UAL","United Airlines Holdings","Passenger Airlines",59070.0,4713.0,3353.0,76448.0,15282.0,8431.0,328.5,10.2,"2025-12-31","0000100517"],["UPS","United Parcel Service","Air Freight & Logistics",88661.0,7867.0,5572.0,73090.0,16227.0,8450.0,850.0,6.56,"2025-12-31","0001090727"],["URI","United Rentals","Trading Companies & Distributors",16099.0,3973.0,2494.0,29866.0,8968.0,5190.0,64.6,38.61,"2025-12-31","0001067701"],["UNH","UnitedHealth Group","Managed Health Care",447567.0,18964.0,12056.0,309581.0,100090.0,19697.0,911.0,13.23,"2025-12-31","0000731766"],["UHS","Universal Health Services","Health Care Facilities",17364.8,1994.0,1488.8,15527.6,7275.8,1864.4,64.5,23.1,"2025-12-31","0000352915"],["VLO","Valero Energy","Oil & Gas Refining & Marketing",122687.0,3181.0,2348.0,57988.0,23725.0,5826.0,309.0,7.57,"2025-12-31","0001035002"],["VEEV","Veeva Systems","Health Care Technology",3195.3,916.4,908.9,8979.3,7214.8,1415.2,167.0,5.44,"2026-01-31","0001393052"],["VTR","Ventas","Health Care REITs",5834.0,null,251.4,27591.9,12527.3,1646.7,462.6,0.54,"2025-12-31","0000740260"],["VLTO","Veralto","Environmental & Facilities Services",5503.0,1277.0,940.0,7693.0,3105.0,1077.0,250.3,3.76,"2025-12-31","0001967680"],["VRSN","Verisign","Internet Services & Infrastructure",1656.6,1121.0,825.7,1325.9,-2154.2,1091.1,93.8,null,"2025-12-31","0001014473"],["VRSK","Verisk Analytics","Research & Consulting Services",3072.7,1343.9,908.3,6195.5,309.0,1436.0,140.1,6.48,"2025-12-31","0001442145"],["VZ","Verizon","Integrated Telecommunication Services",138191.0,29259.0,17174.0,404258.0,105741.0,37137.0,4231.0,4.06,"2025-12-31","0000732712"],["VRTX","Vertex Pharmaceuticals","Biotechnology",12001.3,4173.3,3953.2,25643.0,18665.8,3631.4,258.0,15.32,"2025-12-31","0000875320"],["VRT","Vertiv","Electrical Components & Equipment",10229.9,1829.7,1332.8,12212.4,3941.3,2113.8,390.7,3.41,"2025-12-31","0001674101"],["VTRS","Viatris","Pharmaceuticals",14299.9,-2663.1,-3514.9,37193.1,14711.3,2315.9,null,-3.0,"2025-12-31","0001792044"],["VICI","Vici Properties","Hotel & Resort REITs",4006.1,null,2775.5,46724.2,27797.6,2510.0,1062.7,2.61,"2025-12-31","0001705696"],["V","Visa Inc.","Transaction & Payment Processing Services",45903.0,28110.0,23504.0,94360.0,36111.0,23728.0,null,null,"2026-09-30","0001403161"],["VST","Vistra Corp.","Electric Utilities",17738.0,1906.0,944.0,41550.0,5097.0,4070.0,345.7,2.18,"2025-12-31","0001692819"],["VMRK","Vivmark Residential","Multi-Family Residential REITs",3094.0,null,1120.1,20746.0,11041.5,1648.8,390.4,2.94,"2025-12-31","0000906107"],["VMC","Vulcan Materials Company","Construction Materials",7941.1,1619.6,1076.7,16700.4,8525.1,1813.0,132.7,8.11,"2025-12-31","0001396009"],["WRB","W. R. Berkley Corporation","Property & Casualty Insurance",14707.9,null,1779.4,44071.1,9700.8,3582.6,399.9,4.45,"2025-12-31","0000011544"],["GWW","W. W. Grainger","Industrial Machinery & Supplies & Components",17942.0,2495.0,1706.0,8962.0,3736.0,2015.0,48.0,35.4,"2025-12-31","0000277135"],["WAB","Wabtec","Construction Machinery & Heavy Transportation Equipment",11167.0,1793.0,1170.0,22069.0,11142.0,1759.0,171.1,6.83,"2025-12-31","0000943452"],["WMT","Walmart","Consumer Staples Merchandise Retail",713163.0,29825.0,21893.0,284668.0,99617.0,41565.0,8022.0,2.73,"2026-01-31","0000104169"],["DIS","Walt Disney Company (The)","Movies & Entertainment",102344.0,19728.0,9899.0,206138.0,111600.0,19270.0,1759.0,5.63,"2026-10-03","0001744489"],["WM","Waste Management","Environmental & Facilities Services",25204.0,4308.0,2708.0,45835.0,9990.0,6043.0,404.2,6.7,"2025-12-31","0000823768"],["WAT","Waters Corporation","Life Sciences Tools & Services",3165.3,802.6,642.6,5076.6,2561.2,652.6,59.7,10.76,"2025-12-31","0001000697"],["WEC","WEC Energy Group","Electric Utilities",9800.1,2244.9,1558.7,51518.3,14052.8,3379.4,323.8,4.81,"2025-12-31","0000783325"],["WFC","Wells Fargo","Diversified Banks",83699.0,null,21338.0,2148631.0,181117.0,-19001.0,3242.3,6.26,"2025-12-31","0000072971"],["WELL","Welltower","Health Care REITs",10838.0,null,936.8,67303.0,42129.5,2881.7,679.5,1.39,"2025-12-31","0000766704"],["WST","West Pharmaceutical Services","Health Care Supplies",3074.1,584.9,493.7,4270.0,3176.0,754.8,72.7,6.79,"2025-12-31","0000105770"],["WDC","Western Digital","Technology Hardware, Storage & Peripherals",12919.0,4453.0,9424.0,13861.0,8864.0,3929.0,383.0,24.28,"2026-07-03","0000106040"],["WY","Weyerhaeuser","Timber REITs",6905.0,731.0,324.0,16613.0,9426.0,562.0,723.6,0.45,"2025-12-31","0000106535"],["WMB","Williams Companies","Oil & Gas Storage & Transportation",11950.0,4196.0,2618.0,58573.0,12807.0,5898.0,1225.0,2.14,"2025-12-31","0000107263"],["WSM","Williams-Sonoma, Inc.","Homefurnishing Retail",7806.8,1415.7,1088.4,5411.9,2082.6,1314.9,123.2,8.84,"2026-02-01","0000719955"],["WTW","Willis Towers Watson","Insurance Brokers",9708.0,2234.0,1605.0,29530.0,7976.0,1775.0,99.0,16.26,"2025-12-31","0001140536"],["WDAY","Workday, Inc.","Application Software",9552.0,721.0,693.0,18074.0,7805.0,2939.0,268.1,2.59,"2026-01-31","0001327811"],["WYNN","Wynn Resorts","Casinos & Gaming",7137.9,1118.4,327.3,13108.1,-275.5,1352.7,104.2,3.14,"2025-12-31","0001174922"],["XEL","Xcel Energy","Multi-Utilities",14669.0,2583.0,2018.0,81371.0,23609.0,4083.0,589.0,3.42,"2025-12-31","0000072903"],["XYL","Xylem Inc.","Industrial Machinery & Supplies & Components",9035.0,1223.0,957.0,17634.0,11480.0,1241.0,244.0,3.92,"2025-12-31","0001524472"],["YUM","Yum! Brands","Restaurants",8214.0,2574.0,1559.0,8197.0,-7325.0,2010.0,281.0,5.55,"2025-12-31","0001041061"],["ZBRA","Zebra Technologies","Electronic Equipment & Instruments",5396.0,700.0,419.0,8502.0,3588.0,917.0,51.2,8.18,"2025-12-31","0000877212"],["ZBH","Zimmer Biomet","Health Care Equipment",8231.5,1098.1,705.1,23091.7,12697.7,1697.1,198.7,3.55,"2025-12-31","0001136869"],["ZTS","Zoetis","Pharmaceuticals",9467.0,null,2673.0,15467.0,3331.0,2904.0,443.8,6.02,"2025-12-31","0001555280"]]</script>
+<script id="prices" type="application/json">{}</script>
 <script>
-
-  // Sticky header styling and active section indicator.
-  const header = document.querySelector("header");
-  const navAnchors = [...document.querySelectorAll(".navlinks a")];
-  const sections = navAnchors.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
-  function updateHeader() {
-    header.classList.toggle("scrolled", window.scrollY > 12);
-    let current = sections[0];
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= 140) current = section;
-    }
-    navAnchors.forEach(link => link.classList.toggle("active", current && link.getAttribute("href") === `#${current.id}`));
+(function(){
+var RAW=JSON.parse(document.getElementById('data').textContent);
+var C=RAW.map(function(r,i){return{i:i,sym:r[0],name:r[1],sec:r[2],rev:r[3],op:r[4],ni:r[5],as:r[6],eq:r[7],ocf:r[8],sh:r[9],eps:r[10],fye:r[11],cik:r[12],id:r[0].replace(/[^A-Za-z0-9]/g,'-')}});
+var BYID={},BYN={};C.forEach(function(c){BYID[c.id]=c;BYN[c.sym.toUpperCase().replace(/[^A-Z0-9]/g,'')]=c});
+var $=function(id){return document.getElementById(id)};
+var NA='<span class="na">–</span>';
+function div(a,b){return(a==null||b==null||b<=0)?null:a/b}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmtM(m){if(m==null)return NA;var a=Math.abs(m);return(m<0?'−':'')+'$'+(a>=1000?(a/1000).toFixed(a>=100000?0:2)+'B':a.toFixed(0)+'M')}
+function F(v,t){
+  if(v==null||isNaN(v))return NA;
+  switch(t){case'p':return(v*100).toFixed(1)+'%';case'x':return v.toFixed(1)+'x';case'b':return fmtM(v);case'd':return'$'+v.toFixed(2);
+  case'u':return(v>=0?'+':'−')+Math.abs(v*100).toFixed(0)+'%';default:return String(v)}
+}
+// state
+var G={r:.09,gT:.025,prem:.03,rr:.4};
+var W={},DIR={},method='pct',scope='all',missing='neutral',gates=[],ov={},basePrice={},userPrice={},price={};
+var view='table',cx='opm',cy='roe',sortKey='score',sortDir=-1,limit=100,q='',sector='',cur=null,scrollY0=0;
+var IG=[],saved={},D=[],V={},N={},S=[],pass=[],rankOf=[],hasPrice=false;
+var priceMeta=(function(){try{return JSON.parse(document.getElementById('prices').textContent||'{}')}catch(e){return {}}})();
+var priceAsOf=priceMeta.asof||'';
+basePrice=priceMeta.prices&&typeof priceMeta.prices==='object'?priceMeta.prices:{};
+function rebuildPrice(){price=Object.assign({},basePrice,userPrice);hasPrice=Object.keys(price).length>0;}
+function load(){try{var s=JSON.parse(localStorage.getItem('sp500ranker')||'{}');ov=s.ov||{};userPrice=s.userPrice||s.price||{};saved=s.saved||{}}catch(e){ov={};userPrice={};saved={}}rebuildPrice();}
+function save(){try{localStorage.setItem('sp500ranker',JSON.stringify({ov:ov,saved:saved,userPrice:userPrice}))}catch(e){}}
+// DCF: ten-year FCFE, growth and ROE fade, reinvestment = growth / ROE
+function pf(c){var o=ov[c.sym]||{};return{r:o.r!=null?o.r:G.r,gT:o.gT!=null?o.gT:G.gT,g1:o.g1!=null?o.g1:null,prem:G.prem,rr:G.rr}}
+function dcf(c,p){
+  if(!(c.ni>0))return null;
+  var r=p.r,gT=p.gT;if(r-gT<0.01)return null;
+  var roeT=r+p.prem;
+  var roe0=c.eq>0?clamp(c.ni/c.eq,0.05,0.4):0.3;
+  var g1=p.g1==null?clamp(roe0*p.rr,0.02,0.15):p.g1;
+  var ni=c.ni,sum=0,rows=[],t,g,roe,rr,f,pv;
+  for(t=1;t<=10;t++){
+    g=g1+(gT-g1)*(t-1)/9;roe=roe0+(roeT-roe0)*t/10;ni*=1+g;rr=clamp(g/roe,0,1);f=ni*(1-rr);pv=f/Math.pow(1+r,t);sum+=pv;
+    rows.push({t:t,g:g,roe:roe,ni:ni,rr:rr,f:f,pv:pv});
   }
-  window.addEventListener("scroll", updateHeader, { passive: true });
-  window.addEventListener("load", updateHeader);
-  navAnchors.forEach(link => link.addEventListener("click", () => {
-    navAnchors.forEach(item => item.classList.remove("active"));
-    link.classList.add("active");
-  }));
+  var tv=ni*(1+gT)*(1-clamp(gT/roeT,0,1))/(r-gT),pvTv=tv/Math.pow(1+r,10),val=sum+pvTv;
+  return{val:val,rows:rows,pvTv:pvTv,sum:sum,g1:g1,roe0:roe0,roeT:roeT,fpe:val/c.ni,ps:c.sh>0?val/c.sh:null};
+}
+// reverse DCF: year-1 growth that makes DCF value equal the market cap ($M)
+function implied(c,mc){
+  var p=pf(c);if(!(c.ni>0)||!(mc>0))return null;
+  function v(g){var d=dcf(c,{r:p.r,gT:p.gT,prem:p.prem,rr:p.rr,g1:g});return d?d.val:null}
+  var lo=-.10,hi=.40,vl=v(lo),vh=v(hi);
+  if(vl==null||vh==null||mc<vl||mc>vh)return null;
+  for(var k=0;k<40;k++){var mid=(lo+hi)/2;if(v(mid)<mc)lo=mid;else hi=mid}
+  return(lo+hi)/2;
+}
+function scenHTML(c,d,p,pr,mc){
+  var ps=c.sh>0;
+  function run(dg,dr,dT){var r=p.r+dr,x=dcf(c,{r:r,gT:Math.min(p.gT+dT,r-.01),prem:p.prem,rr:p.rr,g1:clamp(d.g1+dg,-.05,.4)});return x?(ps?x.ps:x.val):null}
+  var sc=[['Bear case',run(-.04,.01,-.005),'Growth −4 pts, discount rate +1, terminal growth −0.5'],['Base case',ps?d.ps:d.val,'Your settings'],['Bull case',run(.04,-.01,.005),'Growth +4 pts, discount rate −1, terminal growth +0.5']];
+  var h='<div class="scen">'+sc.map(function(s){var v=s[1];
+    return'<div><span>'+s[0]+'</span><b>'+(v==null?'n/a':(ps?'$'+v.toFixed(2):fmtM(v)))+'</b>'+(pr&&ps&&v!=null?'<span class="'+(v>=pr?'pos':'neg')+'">'+F(v/pr-1,'u')+' vs. price</span>':'')+'<span>'+s[2]+'</span></div>'}).join('')+'</div>';
+  if(pr&&mc){var ig=implied(c,mc);h+='<p class="small">'+(ig==null?'At $'+pr.toFixed(2)+' the price sits outside what a ten-year DCF with these inputs can explain.':'<b>What the price implies:</b> at $'+pr.toFixed(2)+' the market is pricing in about '+(ig*100).toFixed(1)+'% year-1 earnings growth, fading to '+(p.gT*100).toFixed(1)+'%, compared with your '+(d.g1*100).toFixed(1)+'%.')+'</p>'}
+  return h;
+}
+// measures
+var M=[
+ {k:'opm',g:'Profitability',l:'Operating margin',sl:'Op. margin',t:'p',u:100,d:1,tip:'Operating income ÷ revenue',f:function(c){return div(c.op,c.rev)}},
+ {k:'nm',g:'Profitability',l:'Net margin',sl:'Net margin',t:'p',u:100,d:1,tip:'Net income ÷ revenue',f:function(c){return div(c.ni,c.rev)}},
+ {k:'roe',g:'Returns',l:'Return on equity',sl:'ROE',t:'p',u:100,d:1,tip:'Net income ÷ equity (blank if equity ≤ 0)',f:function(c){return div(c.ni,c.eq)}},
+ {k:'roa',g:'Returns',l:'Return on assets',sl:'ROA',t:'p',u:100,d:1,tip:'Net income ÷ total assets',f:function(c){return div(c.ni,c.as)}},
+ {k:'cm',g:'Cash and earnings quality',l:'Cash flow margin',sl:'Cash margin',t:'p',u:100,d:1,tip:'Operating cash flow ÷ revenue',f:function(c){return div(c.ocf,c.rev)}},
+ {k:'cc',g:'Cash and earnings quality',l:'Cash conversion',sl:'Cash conv.',t:'x',u:1,d:1,tip:'Operating cash flow ÷ net income, capped at 3x (blank if net income ≤ 0)',f:function(c){return(c.ni>0&&c.ocf!=null)?clamp(c.ocf/c.ni,0,3):null}},
+ {k:'acc',g:'Cash and earnings quality',l:'Accruals',sl:'Accruals',t:'p',u:100,d:-1,tip:'(Net income − operating cash flow) ÷ assets. Lower means earnings are backed by cash',f:function(c){return(c.as>0&&c.ni!=null&&c.ocf!=null)?(c.ni-c.ocf)/c.as:null}},
+ {k:'at',g:'Efficiency',l:'Asset turnover',sl:'Asset turn.',t:'x',u:1,d:1,tip:'Revenue ÷ total assets',f:function(c){return div(c.rev,c.as)}},
+ {k:'er',g:'Strength and size',l:'Equity to assets',sl:'Equity / assets',t:'p',u:100,d:1,tip:'Equity ÷ total assets. Higher means less leverage',f:function(c){return(c.as>0&&c.eq!=null)?c.eq/c.as:null}},
+ {k:'sz',g:'Strength and size',l:'Revenue size',t:'b',u:1,d:1,f:function(c){return c.rev>0?Math.log(c.rev):null},disp:function(c){return F(c.rev,'b')}},
+ {k:'fpe',g:'DCF model',l:'DCF fair P/E',sl:'DCF fair P/E',t:'x',u:1,d:1,tip:'DCF equity value ÷ net income. Reflects growth, returns and your assumptions',f:function(c,i){return D[i]?D[i].fpe:null}},
+ {k:'up',g:'Needs prices',l:'Upside to DCF value',t:'u',u:100,d:1,px:1,f:function(c,i){var p=price[c.sym];return(D[i]&&D[i].ps&&p>0)?D[i].ps/p-1:null}},
+ {k:'ey',g:'Needs prices',l:'Earnings yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.ni>0&&c.sh>0&&p>0)?c.ni/(p*c.sh):null}}
+];
+var MK={};M.forEach(function(m){MK[m.k]=m;DIR[m.k]=m.d;W[m.k]=0});
+function isOn(m){return!m.px||hasPrice}
+var PRESETS={
+ 'Balanced':{opm:40,nm:30,roe:50,roa:30,cm:40,cc:30,acc:30,at:20,er:30,sz:10,fpe:40},
+ 'Profit machines':{opm:90,nm:70,roe:60,roa:30,cm:20},
+ 'Cash generators':{cm:100,cc:70,acc:50,opm:20,roa:20,at:30},
+ 'Fortresses':{er:100,acc:40,cm:40,roa:30,sz:50,cc:30},
+ 'Quality compounders':{roe:80,roa:60,opm:50,cc:50,acc:40,fpe:60,er:20},
+ 'Cheap vs my DCF':{up:100,ey:50,roe:30,opm:20,cm:30}
+};
+function setPreset(n){M.forEach(function(m){W[m.k]=PRESETS[n][m.k]||0})}
+setPreset('Balanced');
+// normalization
+function phi(z){var t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function mkStat(vs){
+  vs.sort(function(a,b){return a-b});var n=vs.length;
+  var lo=vs[Math.floor(.05*(n-1))],hi=vs[Math.ceil(.95*(n-1))],s=0,s2=0;
+  vs.forEach(function(v){v=clamp(v,lo,hi);s+=v;s2+=v*v});
+  var mu=s/n;return{s:vs,n:n,lo:lo,hi:hi,mu:mu,sd:Math.sqrt(Math.max(s2/n-mu*mu,0))||1};
+}
+function sc(st,v){
+  if(method==='pct'){var lo=0,hi=st.n;while(lo<hi){var m=(lo+hi)>>1;if(st.s[m]<v)lo=m+1;else hi=m}return st.n>1?lo/(st.n-1)*100:50}
+  return 100*phi((clamp(v,st.lo,st.hi)-st.mu)/st.sd);
+}
+var SECS={};C.forEach(function(c){(SECS[c.sec]=SECS[c.sec]||[]).push(c.i)});
+function normalize(arr){
+  var out=arr.map(function(){return null}),all=[];
+  arr.forEach(function(v){if(v!=null)all.push(v)});
+  if(all.length<3)return out;
+  var stAll=mkStat(all.slice());
+  if(scope==='all'){arr.forEach(function(v,i){if(v!=null)out[i]=sc(stAll,v)});return out}
+  Object.keys(SECS).forEach(function(s){
+    var ids=SECS[s],vs=[];ids.forEach(function(i){if(arr[i]!=null)vs.push(arr[i])});
+    var st=vs.length>=5?mkStat(vs):stAll;
+    ids.forEach(function(i){if(arr[i]!=null)out[i]=sc(st,arr[i])});
+  });
+  return out;
+}
+function nval(m,i){var n=N[m.k][i];if(n!=null&&DIR[m.k]<0)n=100-n;return n}
+function nfill(m,i){var n=nval(m,i);return n==null?(missing==='penalty'?0:50):n}
+function passes(i){
+  return gates.every(function(g){
+    if(isNaN(g.v)||!MK[g.k]||!isOn(MK[g.k]))return true;
+    var v=V[g.k][i];if(v==null)return false;v*=MK[g.k].u;
+    return g.op==='>='?v>=g.v:v<=g.v;
+  });
+}
+var tot=0,act=[];
+function compute(){
+  hasPrice=Object.keys(price).length>0;
+  D=C.map(function(c){return dcf(c,pf(c))});
+  IG=C.map(function(c){var p=price[c.sym];return(p>0&&c.sh>0)?implied(c,p*c.sh):null});
+  M.forEach(function(m){V[m.k]=C.map(m.f)});
+  M.forEach(function(m){N[m.k]=normalize(V[m.k])});
+  act=M.filter(function(m){return isOn(m)&&W[m.k]>0});
+  tot=0;act.forEach(function(m){tot+=W[m.k]});
+  S=C.map(function(c,i){if(!tot)return 0;var s=0;act.forEach(function(m){s+=W[m.k]*nfill(m,i)});return s/tot});
+  pass=C.map(function(_,i){return i}).filter(passes).sort(function(a,b){return S[b]-S[a]||a-b});
+  rankOf=C.map(function(){return null});pass.forEach(function(i,r){rankOf[i]=r+1});
+}
+// table columns
+var COLS=[
+ {k:'rank',l:'#',a:1,g:function(i){return rankOf[i]}},
+ {k:'name',l:'Company',s:1,a:1,g:function(i){return C[i].name}},
+ {k:'sec',l:'Sector',s:1,a:1,g:function(i){return C[i].sec}},
+ {k:'score',l:'Score',g:function(i){return S[i]}}
+];
+['opm','nm','roe','roa','cm','cc','acc','at','er'].forEach(function(k){var m=MK[k];COLS.push({k:k,l:m.sl,tip:m.tip,t:m.t,a:m.d<0,g:function(i){return V[k][i]}})});
+COLS.push({k:'rev',l:'Revenue',t:'b',g:function(i){return C[i].rev}},{k:'ni',l:'Net income',t:'b',g:function(i){return C[i].ni}},
+ {k:'ps',l:'DCF value / share',t:'d',tip:'Equity value from the DCF ÷ diluted shares',g:function(i){return D[i]?D[i].ps:null}},
+ {k:'fpe',l:'DCF fair P/E',t:'x',tip:MK.fpe.tip,g:function(i){return V.fpe[i]}},
+ {k:'price',l:'Price',t:'d',g:function(i){return price[C[i].sym]||null}},
+ {k:'up',l:'Upside',t:'u',g:function(i){return V.up[i]}},
+ {k:'ig',l:'Implied growth',t:'p',tip:'Year-1 earnings growth the price implies, holding your other DCF assumptions',g:function(i){return IG[i]}});
+// sidebar build
+var grp={};M.forEach(function(m){(grp[m.g]=grp[m.g]||[]).push(m)});
+var sh='';
+Object.keys(grp).forEach(function(g){
+  sh+='<div class="group"><div class="group-title">'+g+'</div>';
+  grp[g].forEach(function(m){sh+='<div class="slider" id="r_'+m.k+'"><label for="s_'+m.k+'"><span>'+m.l+'</span><span class="rt"><button type="button" class="dir" data-k="'+m.k+'"></button><output id="o_'+m.k+'"></output></span></label><input type="range" id="s_'+m.k+'" min="0" max="100" step="5"></div>'});
+  sh+='</div>';
+});
+$('sliders').innerHTML=sh;
+$('presets').innerHTML=Object.keys(PRESETS).map(function(p){return'<button type="button" data-p="'+p+'"'+(p==='Balanced'?' class="on"':'')+'>'+p+'</button>'}).join('');
+var VS=[['r','Discount rate',6,14,.25,9],['gT','Terminal growth',0,4,.25,2.5],['prem','Long-run ROE above discount rate',0,8,.5,3],['rr','Reinvestment used for auto growth',10,80,5,40]];
+$('vsliders').innerHTML=VS.map(function(v){return'<div class="slider"><label for="v_'+v[0]+'"><span>'+v[1]+'</span><output id="vo_'+v[0]+'">'+v[5]+'%</output></label><input type="range" id="v_'+v[0]+'" min="'+v[2]+'" max="'+v[3]+'" step="'+v[4]+'" value="'+v[5]+'"></div>'}).join('');
+$('vsliders').addEventListener('input',function(e){var k=e.target.id.slice(2);G[k]=+e.target.value/100;$('vo_'+k).textContent=e.target.value+'%';update()});
+$('sliders').addEventListener('input',function(e){if(e.target.id.indexOf('s_')!==0)return;W[e.target.id.slice(2)]=+e.target.value;clearOn();limit=100;update()});
+$('sliders').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;DIR[k]=-DIR[k];clearOn();update()});
+function clearOn(){Array.prototype.forEach.call($('presets').children,function(b){b.classList.remove('on')})}
+$('presets').addEventListener('click',function(e){var p=e.target.getAttribute('data-p');if(!p)return;setPreset(p);limit=100;clearOn();e.target.classList.add('on');update()});
+$('scope').addEventListener('click',function(e){var s=e.target.getAttribute('data-s');if(!s)return;scope=s;Array.prototype.forEach.call($('scope').children,function(b){b.classList.toggle('on',b===e.target)});update()});
+$('method').addEventListener('change',function(e){method=e.target.value;update()});
+$('missing').addEventListener('change',function(e){missing=e.target.value;update()});
+Object.keys(SECS).sort().forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;$('sector').appendChild(o)});
+$('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();limit=100;renderList()});
+$('sector').addEventListener('change',function(e){sector=e.target.value;limit=100;renderList()});
+$('more').addEventListener('click',function(){limit+=100;renderList()});
+// screens
+function renderGates(){
+  var opts=M.filter(function(m){return m.k!=='sz'}).map(function(m){return m});
+  $('gates').innerHTML=gates.map(function(g,j){
+    return'<div class="gate"><select data-j="'+j+'" data-f="k" aria-label="Measure">'+opts.map(function(m){return'<option value="'+m.k+'"'+(m.k===g.k?' selected':'')+'>'+m.l+'</option>'}).join('')+'</select>'
+    +'<select data-j="'+j+'" data-f="op" aria-label="Comparison"><option value=">="'+(g.op==='>='?' selected':'')+'>at least</option><option value="<="'+(g.op==='<='?' selected':'')+'>at most</option></select>'
+    +'<input type="number" step="any" data-j="'+j+'" data-f="v" value="'+g.v+'" aria-label="Value"><span class="suf">'+(MK[g.k].u===100?'%':'x')+'</span>'
+    +'<button type="button" data-rm="'+j+'" aria-label="Remove screen">✕</button></div>';
+  }).join('');
+}
+$('addGate').addEventListener('click',function(){gates.push({k:'roe',op:'>=',v:10});renderGates();update()});
+$('gates').addEventListener('click',function(e){var j=e.target.getAttribute('data-rm');if(j==null)return;gates.splice(+j,1);renderGates();update()});
+$('gates').addEventListener('input',gchange);$('gates').addEventListener('change',gchange);
+function gchange(e){
+  var j=e.target.getAttribute('data-j'),f=e.target.getAttribute('data-f');if(j==null)return;
+  gates[j][f]=f==='v'?parseFloat(e.target.value):e.target.value;
+  if(f==='k')e.target.parentNode.querySelector('.suf').textContent=MK[gates[j].k].u===100?'%':'x';
+  limit=100;update();
+}
+// saved formulas
+function snap(){return JSON.parse(JSON.stringify({W:W,DIR:DIR,method:method,scope:scope,missing:missing,gates:gates,G:G}))}
+function applySnap(o){
+  if(!o||!o.W)throw new Error('bad');
+  M.forEach(function(m){W[m.k]=+o.W[m.k]||0;DIR[m.k]=o.DIR&&o.DIR[m.k]===-1?-1:(o.DIR&&o.DIR[m.k]===1?1:m.d)});
+  method=o.method==='z'?'z':'pct';scope=o.scope==='sec'?'sec':'all';missing=o.missing==='penalty'?'penalty':'neutral';
+  gates=(o.gates||[]).filter(function(g){return MK[g.k]}).map(function(g){return{k:g.k,op:g.op==='<='?'<=':'>=',v:+g.v}});
+  Object.keys(G).forEach(function(k){if(o.G&&typeof o.G[k]==='number')G[k]=o.G[k]});
+  $('method').value=method;$('missing').value=missing;
+  Array.prototype.forEach.call($('scope').children,function(b){b.classList.toggle('on',b.getAttribute('data-s')===scope)});
+  VS.forEach(function(v){$('v_'+v[0]).value=G[v[0]]*100;$('vo_'+v[0]).textContent=+(G[v[0]]*100).toFixed(2)+'%'});
+  clearOn();renderGates();limit=100;update();
+}
+function renderSaved(){
+  var ks=Object.keys(saved);
+  $('savedList').innerHTML=ks.length?ks.map(function(k){return'<div class="gate"><span style="flex:1">'+esc(k)+'</span><button type="button" data-ld="'+esc(k)+'">Load</button><button type="button" data-del="'+esc(k)+'" aria-label="Delete '+esc(k)+'">✕</button></div>'}).join(''):'<div class="hint">No saved formulas yet.</div>';
+}
+$('saveF').addEventListener('click',function(){var n=$('fname').value.trim();if(!n)return;saved[n]=snap();save();renderSaved();$('fname').value=''});
+$('savedList').addEventListener('click',function(e){var l=e.target.getAttribute('data-ld'),d=e.target.getAttribute('data-del');if(l!=null&&saved[l])applySnap(saved[l]);if(d!=null){delete saved[d];save();renderSaved()}});
+$('mkCode').addEventListener('click',function(){$('codebox').value=btoa(JSON.stringify(snap()));$('codeStatus').textContent='Copy this code to share your formula.'});
+$('useCode').addEventListener('click',function(){try{applySnap(JSON.parse(atob($('codebox').value.trim())));$('codeStatus').textContent='Formula loaded.'}catch(e){$('codeStatus').textContent='That code isn’t valid.'}});
+// chart view
+$('viewTog').addEventListener('click',function(e){var v=e.target.getAttribute('data-v');if(!v)return;view=v;Array.prototype.forEach.call($('viewTog').children,function(b){b.classList.toggle('on',b===e.target)});renderList()});
+$('axX').addEventListener('change',function(e){cx=e.target.value;drawPlot()});
+$('axY').addEventListener('change',function(e){cy=e.target.value;drawPlot()});
+$('plot').addEventListener('click',function(e){var id=e.target.getAttribute('data-id');if(id)location.hash=id});
+// prices
+$('loadPrices').addEventListener('click',function(){
+  var np={},bad=0;
+  $('pricebox').value.split(/\n/).forEach(function(l){
+    var p=l.trim().split(/[\s,;\t]+/);if(p.length<2)return;
+    var c=BYN[p[0].toUpperCase().replace(/[^A-Z0-9]/g,'')],v=parseFloat(p[1].replace(/[$,]/g,''));
+    if(c&&v>0)np[c.sym]=v;else if(l.trim()&&!isNaN(v))bad++;
+  });
+  userPrice=np;rebuildPrice();save();update();
+});
+$('clearPrices').addEventListener('click',function(){userPrice={};rebuildPrice();$('pricebox').value='';save();update()});
+// sort
+$('head').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-sort');
+  if(k===sortKey)sortDir=-sortDir;else{sortKey=k;sortDir=COLS.filter(function(c){return c.k===k})[0].a?1:-1}
+  limit=100;renderList();
+});
+$('rows').addEventListener('click',function(e){var tr=e.target.closest('tr');if(tr&&!e.target.closest('a'))location.hash=tr.getAttribute('data-id')});
+function syncControls(){
+  M.forEach(function(m){
+    var on=isOn(m);$('s_'+m.k).value=W[m.k];$('s_'+m.k).disabled=!on;$('o_'+m.k).textContent=W[m.k];
+    $('r_'+m.k).classList.toggle('off',!on);
+    var b=document.querySelector('.dir[data-k="'+m.k+'"]');b.textContent=DIR[m.k]>0?'higher wins':'lower wins';b.title='Click to flip which direction scores better';
+  });
+  var parts=act.slice().sort(function(a,b){return W[b.k]-W[a.k]}).map(function(m){return Math.round(W[m.k]/tot*100)+'% '+m.l.toLowerCase()+(DIR[m.k]<0?' (lower is better)':'')});
+  $('formula').innerHTML=tot?'<b>Score</b> = '+parts.join(' + '):'Set at least one weight above zero to rank companies.';
+  $('gateCount').textContent=gates.length?pass.length+' of '+C.length+' companies pass your screens.':'';
+  $('priceStatus').textContent=(priceAsOf?'Prices as of '+priceAsOf+' close. ':'No embedded daily prices available. ')+Object.keys(userPrice).length+' of your own overrides in use.';
+  $('pricebox').value=Object.keys(userPrice).map(function(s){return s+', '+userPrice[s]}).join('\n');
+}
+function drawPlot(){
+  var ax=COLS.filter(function(c){return!c.s&&c.k!=='rank'});
+  if(!$('axX').options.length){var o=ax.map(function(c){return'<option value="'+c.k+'">'+c.l+'</option>'}).join('');$('axX').innerHTML=o;$('axY').innerHTML=o}
+  $('axX').value=cx;$('axY').value=cy;
+  var X=ax.filter(function(c){return c.k===cx})[0],Y=ax.filter(function(c){return c.k===cy})[0];
+  var lx=cx==='rev'||cx==='ni',ly=cy==='rev'||cy==='ni',pts=[];
+  pass.forEach(function(i){
+    var c=C[i];if(sector&&c.sec!==sector)return;if(q&&c.sym.toLowerCase().indexOf(q)<0&&c.name.toLowerCase().indexOf(q)<0)return;
+    var x=X.g(i),y=Y.g(i);if(x==null||y==null||(lx&&x<=0)||(ly&&y<=0))return;
+    pts.push({i:i,x:lx?Math.log10(x):x,y:ly?Math.log10(y):y});
+  });
+  $('count').textContent=pts.length+' companies plotted';
+  var svg=$('plot'),secs=Object.keys(SECS).sort();
+  $('legend').innerHTML=secs.map(function(s,k){return'<span><i style="background:hsl('+(k*360/secs.length).toFixed(0)+',60%,50%)"></i>'+esc(s)+'</span>'}).join('');
+  if(pts.length<2){svg.innerHTML='<text x="450" y="260" text-anchor="middle">Nothing to plot for these axes. Price-based axes need prices loaded.</text>';return}
+  function rng(k){var v=pts.map(function(p){return p[k]}).sort(function(a,b){return a-b}),n=v.length,lo=v[Math.floor(.02*(n-1))],hi=v[Math.ceil(.98*(n-1))];if(hi===lo)hi=lo+1;var pad=(hi-lo)*.05;return[lo-pad,hi+pad]}
+  var rX=rng('x'),rY=rng('y'),L=64,R=16,T=14,B=44,PW=900-L-R,PH=520-T-B;
+  function px(v){return L+clamp((v-rX[0])/(rX[1]-rX[0]),0,1)*PW}
+  function py(v){return T+PH-clamp((v-rY[0])/(rY[1]-rY[0]),0,1)*PH}
+  function lab(col,lg,v){return(lg?F(Math.pow(10,v),'b'):(col.k==='score'?v.toFixed(0):F(v,col.t))).replace(/<[^>]+>/g,'')}
+  var s='';
+  for(var t=0;t<=5;t++){
+    var vx=rX[0]+(rX[1]-rX[0])*t/5,vy=rY[0]+(rY[1]-rY[0])*t/5;
+    s+='<line x1="'+px(vx).toFixed(1)+'" x2="'+px(vx).toFixed(1)+'" y1="'+T+'" y2="'+(T+PH)+'" stroke="var(--line)"/><text x="'+px(vx).toFixed(1)+'" y="'+(T+PH+16)+'" text-anchor="middle">'+lab(X,lx,vx)+'</text>';
+    s+='<line x1="'+L+'" x2="'+(L+PW)+'" y1="'+py(vy).toFixed(1)+'" y2="'+py(vy).toFixed(1)+'" stroke="var(--line)"/><text x="'+(L-8)+'" y="'+(py(vy)+4).toFixed(1)+'" text-anchor="end">'+lab(Y,ly,vy)+'</text>';
+  }
+  s+='<text x="'+(L+PW/2)+'" y="512" text-anchor="middle" style="font-size:12px">'+esc(X.l)+'</text><text transform="translate(14 '+(T+PH/2)+') rotate(-90)" text-anchor="middle" style="font-size:12px">'+esc(Y.l)+'</text>';
+  pts.sort(function(a,b){return C[b.i].rev-C[a.i].rev}).forEach(function(p){
+    var c=C[p.i],r=3+6*clamp((Math.log10(Math.max(c.rev||1,1))-2)/3.5,0,1);
+    s+='<circle data-id="'+c.id+'" cx="'+px(p.x).toFixed(1)+'" cy="'+py(p.y).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="hsl('+(secs.indexOf(c.sec)*360/secs.length).toFixed(0)+',60%,50%)" fill-opacity=".72"><title>'+esc(c.name)+' ('+esc(c.sym)+'). '+esc(X.l)+': '+lab(X,lx,p.x)+'. '+esc(Y.l)+': '+lab(Y,ly,p.y)+'</title></circle>';
+  });
+  svg.innerHTML=s;
+}
+function cell(c,i){
+  var v=c.g(i);if(c.k==='rank')return'<td class="rk">'+(v==null?NA:v)+'</td>';
+  if(c.k==='up')return'<td class="'+(v==null?'':v>=0?'pos':'neg')+'">'+F(v,'u')+'</td>';
+  return'<td>'+F(v,c.t)+'</td>';
+}
+function renderList(){
+  $('tableBox').hidden=view==='chart';$('chartBox').hidden=view!=='chart';
+  if(view==='chart'){$('more').hidden=true;drawPlot();return}
+  $('head').innerHTML='<tr>'+COLS.map(function(c){var on=c.k===sortKey;
+    return'<th'+(c.s?' class="txt"':'')+(on?' aria-sort="'+(sortDir>0?'ascending':'descending')+'"':'')+'><button type="button" data-sort="'+c.k+'"'+(c.tip?' title="'+esc(c.tip)+'"':'')+'>'+c.l+'<i>'+(on?(sortDir>0?'▲':'▼'):'')+'</i></button></th>'}).join('')+'</tr>';
+  var col=COLS.filter(function(c){return c.k===sortKey})[0];
+  var list=pass.filter(function(i){var c=C[i];
+    if(sector&&c.sec!==sector)return false;
+    return!q||c.sym.toLowerCase().indexOf(q)>=0||c.name.toLowerCase().indexOf(q)>=0;
+  }).sort(function(a,b){
+    var x=col.g(a),y=col.g(b),xn=x==null,yn=y==null;
+    if(xn||yn)return xn&&yn?a-b:(xn?1:-1);
+    var r=typeof x==='string'?x.localeCompare(y):x-y;return r*sortDir||a-b;
+  });
+  var h='';
+  list.slice(0,limit).forEach(function(i){
+    var c=C[i];
+    h+='<tr data-id="'+c.id+'"><td class="rk">'+rankOf[i]+'</td><td class="co txt"><a href="#'+c.id+'">'+esc(c.name)+'</a><span>'+esc(c.sym)+'</span></td><td class="sec txt" title="'+esc(c.sec)+'">'+esc(c.sec)+'</td>'
+     +'<td><div class="score"><i style="width:'+(S[i]*.9).toFixed(0)+'px"></i><em>'+S[i].toFixed(0)+'</em></div></td>';
+    for(var j=4;j<COLS.length;j++)h+=cell(COLS[j],i);
+    h+='</tr>';
+  });
+  $('rows').innerHTML=h;
+  $('count').textContent=list.length+' companies';
+  $('empty').hidden=list.length>0;
+  if(!list.length)$('empty').textContent='No companies match. Loosen a screen, clear the search or pick another sector.';
+  $('more').hidden=list.length<=limit;
+  $('more').textContent='Show 100 more ('+(list.length-limit)+' left)';
+}
+// company page
+function openCompany(c){
+  cur=c;
+  var sec='https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+encodeURIComponent(c.cik)+'&type=10-K';
+  $('co').innerHTML='<a class="back" href="#">← All companies</a>'
+  +'<div class="chead"><div><h2>'+esc(c.name)+'</h2><div class="sub"><span>'+esc(c.sym)+'</span><span>'+esc(c.sec)+'</span><span>Fiscal year ended '+esc(c.fye||'n/a')+'</span><a href="'+sec+'" target="_blank" rel="noopener">10-K filings on SEC.gov</a></div></div><div class="big" id="cBig"></div></div>'
+  +'<div class="card"><h3>Latest annual figures</h3><dl class="facts">'
+  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh==null?NA:c.sh.toFixed(0)+'M']].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
+  +'<div class="card"><h3>Score breakdown</h3><div class="tw" id="cScore"></div></div>'
+  +'<div class="card"><h3>DCF valuation</h3><div class="ctl">'
+  +'<div class="slider"><label for="cg1"><span>Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="25" step="0.5"></div>'
+  +'<div class="slider"><label for="cr"><span>Discount rate</span><output id="cro"></output></label><input type="range" id="cr" min="6" max="14" step="0.25"></div>'
+  +'<div class="slider"><label for="cgT"><span>Terminal growth</span><output id="cgTo"></output></label><input type="range" id="cgT" min="0" max="4" step="0.25"></div>'
+  +'<div class="slider"><label for="cPrice"><span>Share price (optional)</span></label><input type="text" id="cPrice" inputmode="decimal" placeholder="$" value="'+(price[c.sym]||'')+'"></div></div>'
+  +'<div class="row"><button type="button" id="cReset">Reset to defaults</button></div><div id="cDcf"></div></div>'
+  +'<div class="card"><h3>Most similar companies</h3><p class="small">Closest on the scored measures, using your current scoring method.</p><div class="tw" id="cPeers"></div></div>';
+  var s=ov[c.sym]=ov[c.sym]||{};
+  function setOv(k,v){ov[c.sym]=ov[c.sym]||{};ov[c.sym][k]=v;save();update()}
+  $('cg1').oninput=function(e){setOv('g1',+e.target.value/100)};
+  $('cr').oninput=function(e){setOv('r',+e.target.value/100)};
+  $('cgT').oninput=function(e){setOv('gT',+e.target.value/100)};
+  $('cReset').onclick=function(){delete ov[c.sym];save();update()};
+  $('cPrice').onchange=function(e){var v=parseFloat(e.target.value.replace(/[$,]/g,''));if(v>0)userPrice[c.sym]=v;else delete userPrice[c.sym];rebuildPrice();save();update()};
+  if(!Object.keys(s).length)delete ov[c.sym];
+}
+function paintCompany(){
+  var c=cur,i=c.i,d=D[i],p=pf(c),sr=1,sn=0;
+  pass.forEach(function(j){if(C[j].sec===c.sec){sn++;if(S[j]>S[i])sr++}});
+  $('cBig').innerHTML='<b>'+S[i].toFixed(0)+'</b><span>'+(rankOf[i]?'Rank '+rankOf[i]+' of '+pass.length+'<br>#'+sr+' of '+sn+' in '+esc(c.sec):'Excluded by your screens')+'</span>';
+  var h='<table><thead><tr><th>Measure</th><th>Value</th><th>Score (0–100)</th><th>Weight</th><th>Points</th></tr></thead><tbody>';
+  act.forEach(function(m){
+    var n=nval(m,i),f=nfill(m,i),w=W[m.k]/tot;
+    h+='<tr><td>'+m.l+(DIR[m.k]<0?' <span class="small">(lower is better)</span>':'')+'</td><td>'+(m.disp?m.disp(c,i):F(V[m.k][i],m.t))+'</td><td><span class="bar" style="width:'+(f*.8).toFixed(0)+'px"></span>'+(n==null?'<span class="small">missing, '+f+'</span>':f.toFixed(0))+'</td><td>'+(w*100).toFixed(0)+'%</td><td>'+(w*f).toFixed(1)+'</td></tr>';
+  });
+  $('cScore').innerHTML=tot?h+'<tr><td><b>Total</b></td><td></td><td></td><td>100%</td><td><b>'+S[i].toFixed(1)+'</b></td></tr></tbody></table>':'<p class="small">Set a weight above zero in the list view to see a breakdown.</p>';
+  var pk=['opm','nm','roe','roa','cm','cc','acc','at','er','sz','fpe'].filter(function(k){return N[k][i]!=null}),near=[];
+  C.forEach(function(x,j){if(j===i)return;var s=0,n=0;pk.forEach(function(k){var b=N[k][j];if(b!=null){var a=N[k][i];s+=(a-b)*(a-b);n++}});if(n>=Math.max(4,pk.length-2))near.push([Math.sqrt(s/n),j])});
+  near.sort(function(a,b){return a[0]-b[0]});
+  $('cPeers').innerHTML='<table><thead><tr><th>Company</th><th>Sector</th><th>Score</th><th>Match</th></tr></thead><tbody>'+near.slice(0,6).map(function(n){var x=C[n[1]];return'<tr><td><a href="#'+x.id+'">'+esc(x.name)+'</a> <span class="small">'+esc(x.sym)+'</span></td><td>'+esc(x.sec)+'</td><td>'+S[n[1]].toFixed(0)+'</td><td>'+(100-n[0]).toFixed(0)+'</td></tr>'}).join('')+'</tbody></table>';
+  var o=ov[c.sym]||{};
+  $('cReset').hidden=!Object.keys(o).length;
+  var g1=d?d.g1:(o.g1!=null?o.g1:0.05);
+  $('cg1').value=(g1*100).toFixed(1);$('cg1o').textContent=(g1*100).toFixed(1)+'%'+(o.g1==null?' (auto)':'');
+  $('cr').value=p.r*100;$('cro').textContent=(p.r*100).toFixed(2)+'%';
+  $('cgT').value=p.gT*100;$('cgTo').textContent=(p.gT*100).toFixed(2)+'%';
+  if(!d){$('cDcf').innerHTML='<p class="small">A DCF needs positive net income and a discount rate at least 1 point above terminal growth.</p>';return}
+  var pr=price[c.sym],mc=(pr&&c.sh>0)?pr*c.sh:null;
+  var r='<div class="res"><div><span>Value per share</span><b>'+(d.ps==null?'n/a':'$'+d.ps.toFixed(2))+'</b></div><div><span>Equity value</span><b>'+fmtM(d.val)+'</b></div><div><span>Fair P/E</span><b>'+d.fpe.toFixed(1)+'x</b></div>'
+   +(pr&&d.ps?'<div><span>Upside vs. $'+pr.toFixed(2)+'</span><b class="'+(d.ps>=pr?'pos':'neg')+'">'+F(d.ps/pr-1,'u')+'</b></div><div><span>Market P/E</span><b>'+(mc?(mc/c.ni).toFixed(1)+'x':'n/a')+'</b></div>':'')+'</div>'
+   +scenHTML(c,d,p,pr,mc)+'<p class="small">Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.'+(c.eq<=0?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
+   +'<div class="tw"><table><thead><tr><th>Year</th><th>Growth</th><th>ROE</th><th>Net income</th><th>Reinvested</th><th>Free cash to equity</th><th>Present value</th></tr></thead><tbody>'
+   +d.rows.map(function(x){return'<tr><td>'+x.t+'</td><td>'+(x.g*100).toFixed(1)+'%</td><td>'+(x.roe*100).toFixed(1)+'%</td><td>'+fmtM(x.ni)+'</td><td>'+(x.rr*100).toFixed(0)+'%</td><td>'+fmtM(x.f)+'</td><td>'+fmtM(x.pv)+'</td></tr>'}).join('')
+   +'<tr><td>Terminal</td><td>'+(p.gT*100).toFixed(1)+'%</td><td>'+(d.roeT*100).toFixed(1)+'%</td><td></td><td></td><td></td><td>'+fmtM(d.pvTv)+'</td></tr></tbody></table></div>';
+  var rs=[-.02,-.01,0,.01,.02],gs=[-.01,-.005,0,.005,.01];
+  r+='<h3 style="margin-top:18px">Sensitivity: '+(c.sh>0?'value per share':'equity value')+'</h3><div class="tw sens"><table><thead><tr><th>Discount rate \\ terminal growth</th>'+gs.map(function(g){return'<th>'+((p.gT+g)*100).toFixed(1)+'%</th>'}).join('')+'</tr></thead><tbody>';
+  rs.forEach(function(dr){
+    r+='<tr><td>'+((p.r+dr)*100).toFixed(2)+'%</td>';
+    gs.forEach(function(dg){
+      var x=dcf(c,{r:p.r+dr,gT:p.gT+dg,prem:p.prem,rr:p.rr,g1:d.g1}),v=x?(c.sh>0?x.ps:x.val):null;
+      var cls=(dr===0&&dg===0)?'mid':(pr&&v!=null&&c.sh>0?(v>=pr?'up':'dn'):'');
+      r+='<td class="'+cls+'">'+(v==null?'–':(c.sh>0?'$'+v.toFixed(v<100?2:0):fmtM(v)))+'</td>';
+    });
+    r+='</tr>';
+  });
+  $('cDcf').innerHTML=r+'</tbody></table></div>'+(pr&&c.sh>0?'<p class="small">Green cells are at or above the price you entered, red cells are below.</p>':'');
+}
+// routing and update
+function update(){
+  compute();syncControls();
+  if(cur)paintCompany();else renderList();
+}
+function route(){
+  var c=BYID[location.hash.slice(1)];
+  if(c){
+    if(!cur)scrollY0=window.scrollY;
+    $('listView').hidden=true;$('co').hidden=false;openCompany(c);compute();paintCompany();window.scrollTo(0,0);document.title=c.name+' — S&P 500 ranker';
+  }else{
+    var was=cur;cur=null;$('co').hidden=true;$('listView').hidden=false;document.title='S&P 500 ranked by your formula';
+    compute();syncControls();renderList();if(was)window.scrollTo(0,scrollY0);
+  }
+}
+load();
+renderGates();renderSaved();
+window.addEventListener('hashchange',route);
+route();
+})();
 </script>
-
 </body>
 </html>
