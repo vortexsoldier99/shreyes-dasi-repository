@@ -1,6 +1,12 @@
 name: Update S&P 500 ranker
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "src/template.html"
+      - ".github/workflows/update.yml"
   schedule:
     - cron: "30 22 * * 1-5"
   workflow_dispatch:
