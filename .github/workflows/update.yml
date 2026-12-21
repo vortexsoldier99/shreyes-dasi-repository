@@ -39,7 +39,20 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
       - name: Install dependencies
         run: pip install -r scripts/requirements.txt
+      - name: Check SEC_USER_AGENT
+        id: check-sec
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ -z "$SEC_USER_AGENT" ]; then
+            echo "SEC_USER_AGENT is EMPTY"
+            echo "is_set=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "SEC_USER_AGENT is set (${#SEC_USER_AGENT} characters)"
+            echo "is_set=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build static page
+        if: steps.check-sec.outputs.is_set == 'true'
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           PUBLISH_TTM: "false"
