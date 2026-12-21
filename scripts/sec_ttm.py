@@ -224,7 +224,8 @@ def build_ttm_report(prices, published_rows):
             bycik[cik]=c
     published={r[0]:r for r in published_rows}
     out=[]; audits=[]; comp=[]; computations={}; missing={}; counts={"TTM":0,"annual":0}
-    flags_count={"stale":0,"multi":0,"share_outlier":0,"crosscheck":0}
+    flags_count={"stale":0,"multi":0,"share_outlier":0,"crosscheck":0,"eps_split":0}
+    counts["ttm_companies"]=0; counts["annual_only_companies"]=0
     for n,(cik,c) in enumerate(sorted(bycik.items(),key=lambda z:z[1].get("Symbol",""))):
         sym=c["Symbol"].replace("-","."); sector=c.get("GICS Sector","")
         business_type=sector+" "+c.get("GICS Sub-Industry","")
@@ -236,7 +237,7 @@ def build_ttm_report(prices, published_rows):
             out.append(nullrow)
             for field in FIELDS: audits.append(_audit_row(sym,field,None,None,[why]))
             continue
-        vals={}; sources={}; company_flags=[]
+        vals={}; sources={}; company_flags=[]; company_methods=[]
         for field in ("revenue","operatingIncome","netIncome","operatingCashFlow","epsDiluted"):
             value,source,tag,fl=_select_flow(payload,field,business_type)
             vals[field]=_fmt(value,field!="epsDiluted")
@@ -278,14 +279,15 @@ def build_ttm_report(prices, published_rows):
             product=vals["epsDiluted"]*vals["shares"]
             if _pctdiff(product,vals["netIncome"])>.15:
                 company_flags.append("EPS x current shares differs from net income by >15%; possible split/weighted-average mismatch")
+                flags_count["eps_split"]+=1
         # Include company-level flags in audit rows for transparency.
         for a in audits[-len(FIELDS):]:
             a["flags"]="; ".join(filter(None,[a["flags"],*company_flags]))
         # Revenue tag, net-income fallback and quarter cross-checks are visible in report.
         for field in ("revenue","operatingIncome","netIncome","operatingCashFlow","epsDiluted"):
             src=sources.get(field)
-            if src and src.get("method")=="TTM": counts["TTM"]+=1
-            elif src and src.get("method")=="annual": counts["annual"]+=1
+            if src and src.get("method")=="TTM": counts["TTM"]+=1; company_methods.append("TTM")
+            elif src and src.get("method")=="annual": counts["annual"]+=1; company_methods.append("annual")
             if src and src.get("qsum") is not None and vals[field] is not None:
                 if _pctdiff(src["qsum"],(src["value"] or 0))>.01:
                     flags_count["crosscheck"]+=1
@@ -293,8 +295,10 @@ def build_ttm_report(prices, published_rows):
              vals["totalAssets"],vals["stockholdersEquity"],vals["operatingCashFlow"],vals["shares"],
              vals["epsDiluted"],through,cik]
         out.append(row)
-        if any(vals.get(k) is None for k in ("revenue","netIncome","totalAssets","stockholdersEquity","shares")):
-            missing[sym]=[f for f in company_flags if any(k in f for k in ("revenue:","netIncome:","totalAssets:","stockholdersEquity:","shares:"))]
+        if "TTM" in company_methods: counts["ttm_companies"]+=1
+        elif "annual" in company_methods: counts["annual_only_companies"]+=1
+        if any(vals.get(k) is None for k in FIELDS):
+            missing[sym]=[f for f in company_flags if any(k+":" in f for k in FIELDS)]
         if sym in ("AAPL","MSFT","NVDA","WMT","JPM","KO","META","AMZN","XOM","LITE"):
             computations[sym]={}
             for field in ("revenue","operatingIncome","netIncome","operatingCashFlow","epsDiluted"):
@@ -334,7 +338,7 @@ def build_ttm_report(prices, published_rows):
     miss_counts={k:sum(1 for r in out if r[{"revenue":3,"netIncome":5,"totalAssets":6,"stockholdersEquity":7,"shares":9}[k]] is None) for k in ("revenue","netIncome","totalAssets","stockholdersEquity","shares")}
     stale_syms=[r[0] for r in out if r[11] and _d(r[11]) and _d(r[11])<TODAY-dt.timedelta(days=456)]
     lines=["# SEC TTM Phase 1 reconciliation","",f"Generated {TODAY.isoformat()}. No page publishing unless PUBLISH_TTM=true.","",
-      f"Companies after CIK deduplication: **{len(out)}**. Flow fields with TTM method: **{counts['TTM']}**; annual-only field results: **{counts['annual']}**.",
+      f"Companies after CIK deduplication: **{len(out)}**. Companies with at least one TTM field: **{counts['ttm_companies']}**; annual-only companies: **{counts['annual_only_companies']}**. TTM field results: **{counts['TTM']}**; annual field results: **{counts['annual']}**.",
       f"Stale balance sheets (>15 months): **{len(stale_syms)}**. Multi-class share flags: **{flags_count['multi']}**. Share-count outliers: **{flags_count['share_outlier']}**. Four-quarter cross-check failures (>1%): **{flags_count['crosscheck']}**.","",
       "## Coverage / missing values","", "| Field | Missing | Coverage |","|---|---:|---:|"]
     for k,n in miss_counts.items(): lines.append(f"| {k} | {n} | {100*(len(out)-n)/max(len(out),1):.1f}% |")
