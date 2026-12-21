@@ -28,9 +28,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/sec_cache
-          key: sec-companyfacts-\${{ runner.os }}-\${{ hashFiles('sp500/data/constituents.csv') }}
+          key: sec-companyfacts-${{ runner.os }}-${{ hashFiles('sp500/data/constituents.csv') }}
           restore-keys: |
-            sec-companyfacts-\${{ runner.os }}-
+            sec-companyfacts-${{ runner.os }}-
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -41,7 +41,7 @@ jobs:
         run: pip install -r scripts/requirements.txt
       - name: Build static page
         env:
-          SEC_USER_AGENT: \${{ secrets.SEC_USER_AGENT }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           PUBLISH_TTM: "false"
         run: python scripts/build.py
       - name: Commit generated page if changed
