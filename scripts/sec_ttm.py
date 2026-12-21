@@ -113,7 +113,7 @@ def _select_flow(payload, field, sector):
         return None, None, None, ["cash flow excluded for financial-sector business model"]
     chosen=None; tag=None
     for candidate in tags:
-        entries=_entries(payload,candidate,"USD")
+        entries=_entries(payload,candidate,None if field=="epsDiluted" else "USD")
         if entries:
             chosen,tag=entries,candidate
             break
@@ -133,6 +133,8 @@ def _select_flow(payload, field, sector):
     annual=_annual(chosen)
     ytd=_ytd(chosen,annual)
     prior=_prior_ytd(chosen,ytd)
+    latest_q=[x for x in chosen if x.get("form")=="10-Q" and annual and x.get("end","")>annual.get("end","")]
+    latest_q=max(latest_q,key=lambda x:(x["filed"],x["end"])) if latest_q else None
     if ytd:
         if prior:
             value=annual["_value"]+ytd["_value"]-prior["_value"]
@@ -140,6 +142,8 @@ def _select_flow(payload, field, sector):
             meta=ytd
         else:
             return None,tag,None,["YTD fact found but matching prior-year YTD unavailable; not substituting annual"]
+    elif latest_q:
+        return None,tag,None,["latest 10-Q exists but a usable YTD fact is not reported; not substituting older annual"]
     elif annual:
         value=annual["_value"]; method="annual"; meta=annual
     else:
@@ -223,6 +227,7 @@ def build_ttm_report(prices, published_rows):
     flags_count={"stale":0,"multi":0,"share_outlier":0,"crosscheck":0}
     for n,(cik,c) in enumerate(sorted(bycik.items(),key=lambda z:z[1].get("Symbol",""))):
         sym=c["Symbol"].replace("-","."); sector=c.get("GICS Sector","")
+        business_type=sector+" "+c.get("GICS Sub-Industry","")
         try: payload=_json_cache(cik,ua)
         except Exception as e:
             why=f"SEC Company Facts request failed: {type(e).__name__}: {e}"
@@ -233,7 +238,7 @@ def build_ttm_report(prices, published_rows):
             continue
         vals={}; sources={}; company_flags=[]
         for field in ("revenue","operatingIncome","netIncome","operatingCashFlow","epsDiluted"):
-            value,source,tag,fl=_select_flow(payload,field,sector)
+            value,source,tag,fl=_select_flow(payload,field,business_type)
             vals[field]=_fmt(value,field!="epsDiluted")
             sources[field]=source
             company_flags.extend(f"{field}: {x}" for x in fl)
