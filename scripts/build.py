@@ -5,7 +5,7 @@ import csv, datetime as dt, json, math, os, re, sys, tempfile, urllib.request
 from pathlib import Path
 from typing import Any
 from prices import fetch_prices
-from shares import fill_missing_shares
+from sec_ttm import build_ttm_report
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE, OUTPUT = ROOT / "src/template.html", ROOT / "index.html"
@@ -120,11 +120,22 @@ def render(rows: list[list[Any]], snapshot_date: str, prices: dict[str, Any]) ->
 def main() -> int:
     rows, snapshot = make_fundamentals()
     price_data = fetch_prices([r[0] for r in rows])
-    rows_for_enrichment = [row.copy() for row in rows]
+    # Phase 1 is report-only by default. SEC TTM data and its audit trail are
+    # generated alongside the existing page; publishing remains opt-in.
+    publish_ttm = os.environ.get("PUBLISH_TTM", "false").strip().lower() in {"1", "true", "yes"}
     try:
-        rows = fill_missing_shares(rows_for_enrichment, price_data["prices"])
+        ttm_rows, report = build_ttm_report(price_data["prices"], rows)
+        print(report)
+        if publish_ttm:
+            rows = ttm_rows
+            validate(rows)
+            snapshot = max((r[11] for r in rows if r[11]), default=snapshot)
+        else:
+            print("PUBLISH_TTM is false: keeping the existing CSV fundamentals in index.html.")
     except Exception as exc:
-        print(f"Share-count enrichment failed; continuing with original rows: {exc}", file=sys.stderr)
+        if publish_ttm:
+            raise
+        print(f"SEC TTM report generation failed; existing page remains unchanged: {type(exc).__name__}: {exc}", file=sys.stderr)
     render(rows, snapshot, price_data)
     print(f"Built {OUTPUT}: {len(rows)} companies, {len(price_data['prices'])} prices as of {price_data['asof']}; fundamentals snapshot {snapshot}.")
     return 0
