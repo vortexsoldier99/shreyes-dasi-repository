@@ -5,6 +5,7 @@ import csv, datetime as dt, json, math, os, re, sys, tempfile, urllib.request
 from pathlib import Path
 from typing import Any
 from prices import fetch_prices
+from shares import fill_missing_shares
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE, OUTPUT = ROOT / "src/template.html", ROOT / "index.html"
@@ -118,9 +119,13 @@ def render(rows: list[list[Any]], snapshot_date: str, prices: dict[str, Any]) ->
 
 def main() -> int:
     rows, snapshot = make_fundamentals()
-    prices = fetch_prices([r[0] for r in rows])
-    render(rows, snapshot, prices)
-    print(f"Built {OUTPUT}: {len(rows)} companies, {len(prices['prices'])} prices as of {prices['asof']}; fundamentals snapshot {snapshot}.")
+    price_data = fetch_prices([r[0] for r in rows])
+    try:
+        rows = fill_missing_shares(rows, price_data["prices"])
+    except Exception as exc:
+        print(f"Share-count enrichment failed; continuing with original rows: {exc}", file=sys.stderr)
+    render(rows, snapshot, price_data)
+    print(f"Built {OUTPUT}: {len(rows)} companies, {len(price_data['prices'])} prices as of {price_data['asof']}; fundamentals snapshot {snapshot}.")
     return 0
 
 if __name__ == "__main__":
