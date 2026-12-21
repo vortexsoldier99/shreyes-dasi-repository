@@ -181,7 +181,7 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 <div class="note">
   <p>The score measures business quality. DCF upside measures price against a model of future cash. A great company can score high and still look expensive, so the Verdict column shows both side by side once prices are loaded.</p>
   <p>Scores blend how each company ranks on the measures you weight. Missing values follow your option above. A company is ranked only if it passes all your screens.</p>
-  <p>The DCF is a ten-year free cash flow to equity model. Annual reports here show cash from operations but not capital spending, so reinvestment is estimated as growth divided by return on equity. Growth is estimated from ROE because the data holds one year only, so treat values as a starting point and adjust the assumptions.</p>
+  <p>The DCF is a ten-year free cash flow to equity model (companies with negative net income are valued on revenue and a target margin instead). Annual reports here show cash from operations but not capital spending, so reinvestment is estimated as growth divided by return on equity. Growth is estimated from ROE because the data holds one year only, so treat values as a starting point and adjust the assumptions.</p>
   <p>Fundamentals come from each company’s latest 10-K (SEC EDGAR), compiled by the datasets/s-and-p-500-companies-financials project (CC BY-SA 4.0), snapshot of __DATE__. Not investment advice.</p>
 </div>
 <script id="data" type="application/json">__DATA__</script>
@@ -203,7 +203,7 @@ function F(v,t){
   case'u':return(v>=0?'+':'−')+Math.abs(v*100).toFixed(0)+'%';default:return String(v)}
 }
 // state
-var G={r:.085,gT:.025,prem:.05,rr:.4,hold:5};
+var G={r:.085,gT:.025,prem:.05,rr:.4,hold:5,lg:.10,ty:5};
 var W={},DIR={},method='pct',scope='all',missing='neutral',gates=[],ov={},basePrice={},userPrice={},price={};
 var view='table',cx='opm',cy='roe',sortKey='score',sortDir=-1,limit=100,q='',sector='',cur=null,scrollY0=0;
 var scoreMed=50,IG=[],saved={},D=[],V={},N={},S=[],pass=[],rankOf=[],hasPrice=false;
@@ -214,9 +214,9 @@ function rebuildPrice(){price=Object.assign({},basePrice,userPrice);hasPrice=Obj
 function load(){try{var s=JSON.parse(localStorage.getItem('sp500ranker')||'{}');ov=s.ov||{};userPrice=s.userPrice||s.price||{};saved=s.saved||{}}catch(e){ov={};userPrice={};saved={}}rebuildPrice();}
 function save(){try{localStorage.setItem('sp500ranker',JSON.stringify({ov:ov,saved:saved,userPrice:userPrice}))}catch(e){}}
 // DCF: ten-year FCFE, growth and ROE fade, reinvestment = growth / ROE
-function pf(c){var o=ov[c.sym]||{};return{r:o.r!=null?o.r:G.r,gT:o.gT!=null?o.gT:G.gT,g1:o.g1!=null?o.g1:null,prem:G.prem,rr:G.rr,hold:G.hold}}
+function pf(c){var o=ov[c.sym]||{};return{r:o.r!=null?o.r:G.r,gT:o.gT!=null?o.gT:G.gT,g1:o.g1!=null?o.g1:null,prem:G.prem,rr:G.rr,hold:G.hold,lg:G.lg,ty:o.ty!=null?o.ty:G.ty,tm:o.tm!=null?o.tm:(SECM[c.sec]||.1)}}
 function dcf(c,p){
-  if(!(c.ni>0))return null;
+  if(!(c.ni>0))return dcfLoss(c,p);
   var r=p.r,gT=p.gT;if(r-gT<0.01)return null;
   var roeT=r+p.prem,h=p.hold==null?0:p.hold;
   var roe0=c.eq>0?clamp(c.ni/c.eq,0.05,0.4):0.3;
@@ -229,10 +229,27 @@ function dcf(c,p){
   var tv=ni*(1+gT)*(1-clamp(gT/roeT,0,1))/(r-gT),pvTv=tv/Math.pow(1+r,10),val=sum+pvTv;
   return{val:val,rows:rows,pvTv:pvTv,sum:sum,g1:g1,roe0:roe0,roeT:roeT,fpe:val/c.ni,ps:c.sh>0?val/c.sh:null};
 }
+function ext(p,o){var x={},k;for(k in p)x[k]=p[k];for(k in o)x[k]=o[k];return x}
+// Revenue-based DCF for companies with negative net income: revenue grows and fades, net margin
+// moves from today's (negative) level to a target over ty years, losses count as cash burn.
+function dcfLoss(c,p){
+  if(!(c.rev>0)||c.ni==null)return null;
+  var r=p.r,gT=p.gT;if(r-gT<0.01)return null;
+  var roeT=r+p.prem,h=p.hold==null?0:p.hold,g1=p.g1==null?p.lg:p.g1,m0=c.ni/c.rev,mT=p.tm,ty=Math.max(1,p.ty);
+  var rev=c.rev,sum=0,rows=[],ni=0,t,g,m,rr,f,pv;
+  for(t=1;t<=10;t++){
+    g=t<=h?g1:g1+(gT-g1)*(t-h-1)/(9-h);rev*=1+g;
+    m=t>=ty?mT:m0+(mT-m0)*t/ty;ni=rev*m;
+    rr=m>0?clamp(g/roeT,0,1):0;f=ni*(1-rr);pv=f/Math.pow(1+r,t);sum+=pv;
+    rows.push({t:t,g:g,roe:roeT,m:m,ni:ni,rr:rr,f:f,pv:pv});
+  }
+  var pvTv=ni*(1+gT)*(1-clamp(gT/roeT,0,1))/(r-gT)/Math.pow(1+r,10),val=sum+pvTv;
+  return{val:val,rows:rows,pvTv:pvTv,sum:sum,g1:g1,roe0:null,roeT:roeT,fpe:null,ps:c.sh>0?Math.max(val,0)/c.sh:null,alt:true,m0:m0,mT:mT,ty:ty};
+}
 // reverse DCF: year-1 growth that makes DCF value equal the market cap ($M)
 function implied(c,mc){
-  var p=pf(c);if(!(c.ni>0)||!(mc>0))return null;
-  function v(g){var d=dcf(c,{r:p.r,gT:p.gT,prem:p.prem,rr:p.rr,hold:p.hold,g1:g});return d?d.val:null}
+  var p=pf(c);if(!(c.rev>0)||!(mc>0))return null;
+  function v(g){var d=dcf(c,ext(p,{g1:g}));return d?d.val:null}
   var lo=-.10,hi=.40,vl=v(lo),vh=v(hi);
   if(vl==null||vh==null||mc<vl||mc>vh)return null;
   for(var k=0;k<40;k++){var mid=(lo+hi)/2;if(v(mid)<mc)lo=mid;else hi=mid}
@@ -240,7 +257,7 @@ function implied(c,mc){
 }
 function scenHTML(c,d,p,pr,mc){
   var ps=c.sh>0;
-  function run(dg,dr,dT){var r=p.r+dr,x=dcf(c,{r:r,gT:Math.min(p.gT+dT,r-.01),prem:p.prem,rr:p.rr,hold:p.hold,g1:clamp(d.g1+dg,-.05,.4)});return x?(ps?x.ps:x.val):null}
+  function run(dg,dr,dT){var r=p.r+dr,x=dcf(c,ext(p,{r:r,gT:Math.min(p.gT+dT,r-.01),g1:clamp(d.g1+dg,-.05,.6)}));return x?(ps?x.ps:x.val):null}
   var sc=[['Bear case',run(-.04,.01,-.005),'Growth −4 pts, discount rate +1, terminal growth −0.5'],['Base case',ps?d.ps:d.val,'Your settings'],['Bull case',run(.04,-.01,.005),'Growth +4 pts, discount rate −1, terminal growth +0.5']];
   var h='<div class="scen">'+sc.map(function(s){var v=s[1];
     return'<div><span>'+s[0]+'</span><b>'+(v==null?'n/a':(ps?'$'+v.toFixed(2):fmtM(v)))+'</b>'+(pr&&ps&&v!=null?'<span class="'+(v>=pr?'pos':'neg')+'">'+F(v/pr-1,'u')+' vs. price</span>':'')+'<span>'+s[2]+'</span></div>'}).join('')+'</div>';
@@ -295,6 +312,7 @@ function sc(st,v){
   return 100*phi((clamp(v,st.lo,st.hi)-st.mu)/st.sd);
 }
 var SECS={};C.forEach(function(c){(SECS[c.sec]=SECS[c.sec]||[]).push(c.i)});
+var SECM={};Object.keys(SECS).forEach(function(s){var v=[];SECS[s].forEach(function(i){var c=C[i];if(c.ni>0&&c.rev>0)v.push(c.ni/c.rev)});v.sort(function(a,b){return a-b});SECM[s]=v.length?clamp(v[v.length>>1],.02,.25):.10});
 function normalize(arr){
   var out=arr.map(function(){return null}),all=[];
   arr.forEach(function(v){if(v!=null)all.push(v)});
@@ -356,9 +374,9 @@ Object.keys(grp).forEach(function(g){
 });
 $('sliders').innerHTML=sh;
 $('presets').innerHTML=Object.keys(PRESETS).map(function(p){return'<button type="button" data-p="'+p+'"'+(p==='Balanced'?' class="on"':'')+'>'+p+'</button>'}).join('');
-var VS=[['r','Discount rate',6,14,.25,8.5],['gT','Terminal growth',0,4,.25,2.5],['prem','Long-run ROE above discount rate',0,10,.5,5],['rr','Reinvestment used for auto growth',10,80,5,40],['hold','Years growth holds before fading',0,8,1,5,1]];
+var VS=[['r','Discount rate',6,14,.25,8.5],['gT','Terminal growth',0,4,.25,2.5],['prem','Long-run ROE above discount rate',0,10,.5,5],['rr','Reinvestment used for auto growth',10,80,5,40],['hold','Years growth holds before fading',0,8,1,5,1],['lg','Loss-makers: revenue growth, year 1',0,40,1,10],['ty','Loss-makers: years to reach target margin',1,10,1,5,1]];
 $('vsliders').innerHTML=VS.map(function(v){return'<div class="slider"><label for="v_'+v[0]+'"><span>'+v[1]+'</span><output id="vo_'+v[0]+'">'+v[5]+(v[6]?' yrs':'%')+'</output></label><input type="range" id="v_'+v[0]+'" min="'+v[2]+'" max="'+v[3]+'" step="'+v[4]+'" value="'+v[5]+'"></div>'}).join('');
-$('vsliders').addEventListener('input',function(e){var k=e.target.id.slice(2);var y=k==='hold';G[k]=y?+e.target.value:+e.target.value/100;$('vo_'+k).textContent=e.target.value+(y?' yrs':'%');update()});
+$('vsliders').addEventListener('input',function(e){var k=e.target.id.slice(2);var y=k==='hold'||k==='ty';G[k]=y?+e.target.value:+e.target.value/100;$('vo_'+k).textContent=e.target.value+(y?' yrs':'%');update()});
 $('sliders').addEventListener('input',function(e){if(e.target.id.indexOf('s_')!==0)return;W[e.target.id.slice(2)]=+e.target.value;clearOn();limit=100;update()});
 $('sliders').addEventListener('click',function(e){var k=e.target.getAttribute('data-k');if(!k)return;DIR[k]=-DIR[k];clearOn();update()});
 function clearOn(){Array.prototype.forEach.call($('presets').children,function(b){b.classList.remove('on')})}
@@ -500,7 +518,7 @@ function renderList(){
   var h='';
   list.slice(0,limit).forEach(function(i){
     var c=C[i];
-    h+='<tr data-id="'+c.id+'"><td class="rk">'+rankOf[i]+'</td><td class="co txt"><a href="#'+c.id+'">'+esc(c.name)+'</a><span>'+esc(c.sym)+'</span></td><td class="sec txt" title="'+esc(c.sec)+'">'+esc(c.sec)+'</td>'
+    h+='<tr data-id="'+c.id+'"><td class="rk">'+rankOf[i]+'</td><td class="co txt"><a href="#'+c.id+'">'+esc(c.name)+'</a><span>'+esc(c.sym)+'</span>'+(D[i]&&D[i].alt?'<span title="Net income is negative, so the DCF values this company on revenue and a target margin">rev. DCF</span>':'')+'</td><td class="sec txt" title="'+esc(c.sec)+'">'+esc(c.sec)+'</td>'
      +'<td><div class="score"><i style="width:'+(S[i]*.9).toFixed(0)+'px"></i><em>'+S[i].toFixed(0)+'</em></div></td>';
     for(var j=4;j<COLS.length;j++)h+=cell(COLS[j],i);
     h+='</tr>';
@@ -522,9 +540,11 @@ function openCompany(c){
   +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh==null?NA:c.sh.toFixed(0)+'M']].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
   +'<div class="card"><h3>Score breakdown</h3><div class="tw" id="cScore"></div></div>'
   +'<div class="card"><h3>DCF valuation</h3><div class="ctl">'
-  +'<div class="slider"><label for="cg1"><span>Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="25" step="0.5"></div>'
+  +'<div class="slider"><label for="cg1"><span id="cg1l">Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="40" step="0.5"></div>'
   +'<div class="slider"><label for="cr"><span>Discount rate</span><output id="cro"></output></label><input type="range" id="cr" min="6" max="14" step="0.25"></div>'
   +'<div class="slider"><label for="cgT"><span>Terminal growth</span><output id="cgTo"></output></label><input type="range" id="cgT" min="0" max="4" step="0.25"></div>'
+  +'<div class="slider" id="cTmW" hidden><label for="cTm"><span>Target net margin</span><output id="cTmo"></output></label><input type="range" id="cTm" min="0" max="40" step="1"></div>'
+  +'<div class="slider" id="cTyW" hidden><label for="cTy"><span>Years to reach it</span><output id="cTyo"></output></label><input type="range" id="cTy" min="1" max="10" step="1"></div>'
   +'<div class="slider"><label for="cPrice"><span>Share price (optional)</span></label><input type="text" id="cPrice" inputmode="decimal" placeholder="$" value="'+(price[c.sym]||'')+'"></div></div>'
   +'<div class="row"><button type="button" id="cReset">Reset to defaults</button></div><div id="cDcf"></div></div>'
   +'<div class="card"><h3>Most similar companies</h3><p class="small">Closest on the scored measures, using your current scoring method.</p><div class="tw" id="cPeers"></div></div>';
@@ -533,6 +553,8 @@ function openCompany(c){
   $('cg1').oninput=function(e){setOv('g1',+e.target.value/100)};
   $('cr').oninput=function(e){setOv('r',+e.target.value/100)};
   $('cgT').oninput=function(e){setOv('gT',+e.target.value/100)};
+  $('cTm').oninput=function(e){setOv('tm',+e.target.value/100)};
+  $('cTy').oninput=function(e){setOv('ty',+e.target.value)};
   $('cReset').onclick=function(){delete ov[c.sym];save();update()};
   $('cPrice').onchange=function(e){var v=parseFloat(e.target.value.replace(/[$,]/g,''));if(v>0)userPrice[c.sym]=v;else delete userPrice[c.sym];rebuildPrice();save();update()};
   if(!Object.keys(s).length)delete ov[c.sym];
@@ -553,24 +575,26 @@ function paintCompany(){
   $('cPeers').innerHTML='<table><thead><tr><th>Company</th><th>Sector</th><th>Score</th><th>Match</th></tr></thead><tbody>'+near.slice(0,6).map(function(n){var x=C[n[1]];return'<tr><td><a href="#'+x.id+'">'+esc(x.name)+'</a> <span class="small">'+esc(x.sym)+'</span></td><td>'+esc(x.sec)+'</td><td>'+S[n[1]].toFixed(0)+'</td><td>'+(100-n[0]).toFixed(0)+'</td></tr>'}).join('')+'</tbody></table>';
   var o=ov[c.sym]||{};
   $('cReset').hidden=!Object.keys(o).length;
-  var g1=d?d.g1:(o.g1!=null?o.g1:0.05);
+  var g1=d?d.g1:(o.g1!=null?o.g1:0.05),alt=!!(d&&d.alt);
+  $('cg1l').textContent=alt?'Revenue growth, year 1':'Growth, year 1';$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
+  if(alt){$('cTm').value=(d.mT*100).toFixed(0);$('cTmo').textContent=(d.mT*100).toFixed(0)+'%';$('cTy').value=d.ty;$('cTyo').textContent=d.ty+' yrs'}
   $('cg1').value=(g1*100).toFixed(1);$('cg1o').textContent=(g1*100).toFixed(1)+'%'+(o.g1==null?' (auto)':'');
   $('cr').value=p.r*100;$('cro').textContent=(p.r*100).toFixed(2)+'%';
   $('cgT').value=p.gT*100;$('cgTo').textContent=(p.gT*100).toFixed(2)+'%';
-  if(!d){$('cDcf').innerHTML='<p class="small">A DCF needs positive net income and a discount rate at least 1 point above terminal growth.</p>';return}
+  if(!d){$('cDcf').innerHTML='<p class="small">A DCF needs reported revenue and net income, and a discount rate at least 1 point above terminal growth.</p>';return}
   var pr=price[c.sym],mc=(pr&&c.sh>0)?pr*c.sh:null;
-  var r='<div class="res"><div><span>Value per share</span><b>'+(d.ps==null?'n/a':'$'+d.ps.toFixed(2))+'</b></div><div><span>Equity value</span><b>'+fmtM(d.val)+'</b></div><div><span>Fair P/E</span><b>'+d.fpe.toFixed(1)+'x</b></div>'
-   +(pr&&d.ps?'<div><span>Upside vs. $'+pr.toFixed(2)+'</span><b class="'+(d.ps>=pr?'pos':'neg')+'">'+F(d.ps/pr-1,'u')+'</b></div><div><span>Market P/E</span><b>'+(mc?(mc/c.ni).toFixed(1)+'x':'n/a')+'</b></div>':'')+'</div>'
-   +scenHTML(c,d,p,pr,mc)+'<p class="small">Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.'+(c.eq<=0?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
-   +'<div class="tw"><table><thead><tr><th>Year</th><th>Growth</th><th>ROE</th><th>Net income</th><th>Reinvested</th><th>Free cash to equity</th><th>Present value</th></tr></thead><tbody>'
-   +d.rows.map(function(x){return'<tr><td>'+x.t+'</td><td>'+(x.g*100).toFixed(1)+'%</td><td>'+(x.roe*100).toFixed(1)+'%</td><td>'+fmtM(x.ni)+'</td><td>'+(x.rr*100).toFixed(0)+'%</td><td>'+fmtM(x.f)+'</td><td>'+fmtM(x.pv)+'</td></tr>'}).join('')
-   +'<tr><td>Terminal</td><td>'+(p.gT*100).toFixed(1)+'%</td><td>'+(d.roeT*100).toFixed(1)+'%</td><td></td><td></td><td></td><td>'+fmtM(d.pvTv)+'</td></tr></tbody></table></div>';
+  var r='<div class="res"><div><span>Value per share</span><b>'+(d.ps==null?'n/a':'$'+d.ps.toFixed(2))+'</b></div><div><span>Equity value</span><b>'+fmtM(d.val)+'</b></div>'+(d.alt?'<div><span>Value / revenue</span><b>'+(d.val/c.rev).toFixed(1)+'x</b></div>':'<div><span>Fair P/E</span><b>'+d.fpe.toFixed(1)+'x</b></div>')
+   +(pr&&d.ps?'<div><span>Upside vs. $'+pr.toFixed(2)+'</span><b class="'+(d.ps>=pr?'pos':'neg')+'">'+F(d.ps/pr-1,'u')+'</b></div><div><span>Market P/E</span><b>'+(mc&&c.ni>0?(mc/c.ni).toFixed(1)+'x':'n/a')+'</b></div>':'')+'</div>'
+   +scenHTML(c,d,p,pr,mc)+'<p class="small">'+(d.val>0?'Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. ':'Projected losses outweigh terminal value, so equity value is negative and value per share shows as $0. ')+(d.alt?'This company has negative net income, so it is valued on revenue: net margin moves from '+(d.m0*100).toFixed(1)+'% to '+(d.mT*100).toFixed(1)+'% over '+d.ty+' years, and loss years count as cash burn. Dilution and debt are not modelled.':'Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.')+(c.eq<=0&&!d.alt?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
+   +'<div class="tw"><table><thead><tr><th>Year</th><th>'+(d.alt?'Revenue growth':'Growth')+'</th><th>'+(d.alt?'Net margin':'ROE')+'</th><th>Net income</th><th>Reinvested</th><th>Free cash to equity</th><th>Present value</th></tr></thead><tbody>'
+   +d.rows.map(function(x){return'<tr><td>'+x.t+'</td><td>'+(x.g*100).toFixed(1)+'%</td><td>'+((d.alt?x.m:x.roe)*100).toFixed(1)+'%</td><td>'+fmtM(x.ni)+'</td><td>'+(x.rr*100).toFixed(0)+'%</td><td>'+fmtM(x.f)+'</td><td>'+fmtM(x.pv)+'</td></tr>'}).join('')
+   +'<tr><td>Terminal</td><td>'+(p.gT*100).toFixed(1)+'%</td><td>'+((d.alt?d.mT:d.roeT)*100).toFixed(1)+'%</td><td></td><td></td><td></td><td>'+fmtM(d.pvTv)+'</td></tr></tbody></table></div>';
   var rs=[-.02,-.01,0,.01,.02],gs=[-.01,-.005,0,.005,.01];
   r+='<h3 style="margin-top:18px">Sensitivity: '+(c.sh>0?'value per share':'equity value')+'</h3><div class="tw sens"><table><thead><tr><th>Discount rate \\ terminal growth</th>'+gs.map(function(g){return'<th>'+((p.gT+g)*100).toFixed(1)+'%</th>'}).join('')+'</tr></thead><tbody>';
   rs.forEach(function(dr){
     r+='<tr><td>'+((p.r+dr)*100).toFixed(2)+'%</td>';
     gs.forEach(function(dg){
-      var x=dcf(c,{r:p.r+dr,gT:p.gT+dg,prem:p.prem,rr:p.rr,hold:p.hold,g1:d.g1}),v=x?(c.sh>0?x.ps:x.val):null;
+      var x=dcf(c,ext(p,{r:p.r+dr,gT:p.gT+dg,g1:d.g1})),v=x?(c.sh>0?x.ps:x.val):null;
       var cls=(dr===0&&dg===0)?'mid':(pr&&v!=null&&c.sh>0?(v>=pr?'up':'dn'):'');
       r+='<td class="'+cls+'">'+(v==null?'–':(c.sh>0?'$'+v.toFixed(v<100?2:0):fmtM(v)))+'</td>';
     });
