@@ -52,7 +52,6 @@ jobs:
             echo "is_set=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Build static page
-        if: steps.check-sec.outputs.is_set == 'true'
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           PUBLISH_TTM: "false"
