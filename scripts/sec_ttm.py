@@ -26,7 +26,7 @@ def _get(url, ua, retries=5):
     err = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent":ua,"Accept-Encoding":"gzip, deflate","Accept":"application/json"})
+            req = urllib.request.Request(url, headers={"User-Agent":ua,"Accept":"application/json"})
             with urllib.request.urlopen(req, timeout=45) as r:
                 return r.read()
         except Exception as e:
@@ -112,11 +112,18 @@ def _select_flow(payload, field, sector):
     if field=="operatingCashFlow" and any(k.lower() in sector.lower() for k in BANK_SECTORS):
         return None, None, None, ["cash flow excluded for financial-sector business model"]
     chosen=None; tag=None
-    for candidate in tags:
+    available=[]
+    for priority,candidate in enumerate(tags):
         entries=_entries(payload,candidate,None if field=="epsDiluted" else "USD")
         if entries:
-            chosen,tag=entries,candidate
-            break
+            latest=max(entries,key=lambda x:(x.get("filed",""),x.get("end","")))
+            available.append((priority,latest.get("filed",""),latest.get("end",""),candidate,entries))
+    if available:
+        if field=="netIncome":
+            # NetIncomeLoss is mandatory first choice; ProfitLoss is fallback only.
+            _,_,_,tag,chosen=min(available,key=lambda z:z[0])
+        else:
+            _,_,_,tag,chosen=max(available,key=lambda z:(z[1],z[2],-z[0]))
     if field=="revenue" and not chosen and "Financials" in sector:
         a=_entries(payload,FINANCIAL_REVENUE_TAGS[0],"USD")
         b=_entries(payload,FINANCIAL_REVENUE_TAGS[1],"USD")
