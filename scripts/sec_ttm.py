@@ -163,8 +163,13 @@ def _select_flow(payload, field, sector):
         audit["qsum"]=qsum
         if value and abs(qsum-value)/max(abs(value),1e-9)>.01: flags.append(f"four-quarter sum differs by {abs(qsum-value)/abs(value):.1%}")
     else:
-        audit["qsum"]=None
-        flags.append("discrete four-quarter facts unavailable; cumulative TTM method used")
+        if annual and ytd and prior:
+            audit["qsum"]=annual["_value"]+ytd["_value"]-prior["_value"]
+            audit["qsum_method"]="cumulative YTD bridge (not an independent check)"
+            flags.append("discrete four-quarter facts unavailable; four-quarter bridge shown, not an independent check")
+        else:
+            audit["qsum"]=None
+            flags.append("discrete four-quarter facts unavailable; no valid cumulative bridge")
     return value,audit,tag,flags
 
 def _instant(payload, tag):
