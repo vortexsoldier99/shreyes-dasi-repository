@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the static S&P 500 ranker from datasets CSVs and daily Yahoo closes."""
 from __future__ import annotations
-import csv, datetime as dt, json, math, os, re, sys, tempfile, time, urllib.request
+import csv, datetime as dt, json, math, os, re, sys, tempfile, urllib.request
 from pathlib import Path
 from typing import Any
-import yfinance as yf
+from prices import fetch_prices
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE, OUTPUT = ROOT / "src/template.html", ROOT / "index.html"
@@ -93,56 +93,6 @@ def validate(rows: list[list[Any]]) -> None:
         if row[12] is not None and not re.fullmatch(r"\d{10}", row[12]):
             raise ValueError(f"Invalid CIK for {row[0]}.")
 
-def download_chunk(symbols: list[str], retries: int = 4) -> dict[str, tuple[str, float]]:
-    yahoo_map = {s.replace(".", "-"): s for s in symbols}
-    last_error = None
-    for attempt in range(retries):
-        try:
-            frame = yf.download(
-                tickers=list(yahoo_map), period="5d", interval="1d",
-                auto_adjust=False, group_by="ticker", progress=False,
-                threads=False, timeout=30
-            )
-            found = {}
-            if frame is None or frame.empty:
-                return found
-            for yahoo_symbol, original in yahoo_map.items():
-                try:
-                    if getattr(frame.columns, "nlevels", 1) > 1:
-                        series = frame[(yahoo_symbol, "Close")]
-                    elif len(yahoo_map) == 1 and "Close" in frame.columns:
-                        series = frame["Close"]
-                    else:
-                        continue
-                    series = series.dropna()
-                    if series.empty:
-                        continue
-                    close = float(series.iloc[-1])
-                    if math.isfinite(close) and close > 0:
-                        day = series.index[-1]
-                        if hasattr(day, "date"):
-                            day = day.date()
-                        found[original] = (day.isoformat(), round(close, 4))
-                except (KeyError, TypeError, ValueError, IndexError):
-                    continue
-            return found
-        except Exception as exc:
-            last_error = exc
-            if attempt + 1 < retries:
-                time.sleep(2 ** attempt)
-    raise RuntimeError(f"Yahoo download failed for chunk starting {symbols[0]}: {last_error}")
-
-def make_prices(symbols: list[str]) -> dict[str, Any]:
-    dated = {}
-    for offset in range(0, len(symbols), 100):
-        dated.update(download_chunk(symbols[offset:offset + 100]))
-        if offset + 100 < len(symbols):
-            time.sleep(1.0)
-    coverage = len(dated) / max(1, len(symbols))
-    if coverage < 0.90:
-        raise RuntimeError(f"Only {len(dated)}/{len(symbols)} symbols have a close ({coverage:.1%}); refusing to publish below 90%.")
-    return {"asof": max(v[0] for v in dated.values()), "prices": {s: v[1] for s, v in dated.items()}}
-
 def render(rows: list[list[Any]], snapshot_date: str, prices: dict[str, Any]) -> None:
     template = TEMPLATE.read_text(encoding="utf-8")
     markers = ("__DATA__", "__PRICES__", "__DATE__")
@@ -168,7 +118,7 @@ def render(rows: list[list[Any]], snapshot_date: str, prices: dict[str, Any]) ->
 
 def main() -> int:
     rows, snapshot = make_fundamentals()
-    prices = make_prices([r[0] for r in rows])
+    prices = fetch_prices([r[0] for r in rows])
     render(rows, snapshot, prices)
     print(f"Built {OUTPUT}: {len(rows)} companies, {len(prices['prices'])} prices as of {prices['asof']}; fundamentals snapshot {snapshot}.")
     return 0
