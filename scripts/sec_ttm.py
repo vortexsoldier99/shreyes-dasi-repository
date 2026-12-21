@@ -101,7 +101,7 @@ def _ytd(entries, annual):
 def _prior_ytd(entries, current):
     if not current: return None
     days=_days(current)
-    xs=[x for x in entries if x.get("form")=="10-Q" and x.get("start") and 120<=(_days(x) or 0)<=310
+    xs=[x for x in entries if x.get("form")=="10-Q" and x.get("start") and 70<=(_days(x) or 0)<=310
         and abs((_days(x) or 0)-days)<=7
         and x["end"]<current["end"] and 330<=((_d(current["end"])-_d(x["end"])).days)<=400]
     return max(xs,key=lambda x:(x["end"],x["filed"])) if xs else None
@@ -133,8 +133,8 @@ def _select_flow(payload, field, sector):
     annual=_annual(chosen)
     ytd=_ytd(chosen,annual)
     prior=_prior_ytd(chosen,ytd)
-    latest_q=[x for x in chosen if x.get("form")=="10-Q" and annual and x.get("end","")>annual.get("end","")]
-    latest_q=max(latest_q,key=lambda x:(x["filed"],x["end"])) if latest_q else None
+    global_latest=_latest_filing(payload)
+    latest_q=bool(annual and global_latest[1]=="10-Q" and global_latest[2]>annual.get("end",""))
     if ytd:
         if prior:
             value=annual["_value"]+ytd["_value"]-prior["_value"]
