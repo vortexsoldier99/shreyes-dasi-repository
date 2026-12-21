@@ -191,8 +191,7 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 var RAW=JSON.parse(document.getElementById('data').textContent);
 var C=RAW.map(function(r,i){return{i:i,sym:r[0],name:r[1],sec:r[2],rev:r[3],op:r[4],ni:r[5],as:r[6],eq:r[7],ocf:r[8],sh:r[9],eps:r[10],fye:r[11],cik:r[12],id:r[0].replace(/[^A-Za-z0-9]/g,'-')}});
 // share count: reported, else net income / EPS when both exist and agree in sign, else entered by the user
-C.forEach(function(c){c.sh0=c.sh;c.shE=null;
-  if(c.sh==null&&c.eps&&Math.abs(c.eps)>0.05&&c.ni!=null&&c.ni*c.eps>0){var e=c.ni/c.eps;if(e>=5&&e<=30000)c.shE=e}});
+C.forEach(function(c){c.sh0=c.sh;c.shE=null;});
 var BYID={},BYN={};C.forEach(function(c){BYID[c.id]=c;BYN[c.sym.toUpperCase().replace(/[^A-Z0-9]/g,'')]=c});
 var $=function(id){return document.getElementById(id)};
 var NA='<span class="na">–</span>';
@@ -541,7 +540,7 @@ function openCompany(c){
   $('co').innerHTML='<a class="back" href="#">← All companies</a>'
   +'<div class="chead"><div><h2>'+esc(c.name)+'</h2><div class="sub"><span>'+esc(c.sym)+'</span><span>'+esc(c.sec)+'</span><span>Fiscal year ended '+esc(c.fye||'n/a')+'</span><a href="'+sec+'" target="_blank" rel="noopener">10-K filings on SEC.gov</a></div></div><div class="big" id="cBig"></div></div>'
   +'<div class="card"><h3>Latest annual figures</h3><dl class="facts">'
-  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh0!=null?c.sh0.toFixed(0)+'M':(c.shE!=null?'~'+c.shE.toFixed(0)+'M (estimated)':NA)]].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
+  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh0!=null?c.sh0.toFixed(0)+'M':NA]].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
   +'<div class="card"><h3>Score breakdown</h3><div class="tw" id="cScore"></div></div>'
   +'<div class="card"><h3>DCF valuation</h3><div class="ctl">'
   +'<div class="slider"><label for="cg1"><span id="cg1l">Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="40" step="0.5"></div>'
@@ -584,7 +583,7 @@ function paintCompany(){
   var g1=d?d.g1:(o.g1!=null?o.g1:0.05),alt=!!(d&&d.alt);
   $('cg1l').textContent=alt?'Revenue growth, year 1':'Growth, year 1';
   var noSh=c.sh0==null;$('cShW').hidden=!noSh;
-  if(noSh){$('cSh').placeholder=c.shE!=null?'~'+c.shE.toFixed(0)+' (estimated)':'enter share count';$('cShl').textContent=c.shE!=null?'Shares (millions): not reported, estimated from net income ÷ EPS':'Shares (millions): not reported'}$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
+  if(noSh){$('cSh').placeholder='enter FY2027 diluted shares';$('cShl').textContent='Shares (millions): no FY2027 SEC diluted count available'}$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
   if(alt){$('cTm').value=(d.mT*100).toFixed(0);$('cTmo').textContent=(d.mT*100).toFixed(0)+'%';$('cTy').value=d.ty;$('cTyo').textContent=d.ty+' yrs'}
   $('cg1').value=(g1*100).toFixed(1);$('cg1o').textContent=(g1*100).toFixed(1)+'%'+(o.g1==null?' (auto)':'');
   $('cr').value=p.r*100;$('cro').textContent=(p.r*100).toFixed(2)+'%';
