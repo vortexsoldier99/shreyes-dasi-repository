@@ -190,6 +190,9 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 (function(){
 var RAW=JSON.parse(document.getElementById('data').textContent);
 var C=RAW.map(function(r,i){return{i:i,sym:r[0],name:r[1],sec:r[2],rev:r[3],op:r[4],ni:r[5],as:r[6],eq:r[7],ocf:r[8],sh:r[9],eps:r[10],fye:r[11],cik:r[12],id:r[0].replace(/[^A-Za-z0-9]/g,'-')}});
+// share count: reported, else net income / EPS when both exist and agree in sign, else entered by the user
+C.forEach(function(c){c.sh0=c.sh;c.shE=null;
+  if(c.sh==null&&c.eps&&Math.abs(c.eps)>0.05&&c.ni!=null&&c.ni*c.eps>0){var e=c.ni/c.eps;if(e>=5&&e<=30000)c.shE=e}});
 var BYID={},BYN={};C.forEach(function(c){BYID[c.id]=c;BYN[c.sym.toUpperCase().replace(/[^A-Z0-9]/g,'')]=c});
 var $=function(id){return document.getElementById(id)};
 var NA='<span class="na">–</span>';
@@ -235,7 +238,7 @@ function ext(p,o){var x={},k;for(k in p)x[k]=p[k];for(k in o)x[k]=o[k];return x}
 function dcfLoss(c,p){
   if(!(c.rev>0)||c.ni==null)return null;
   var r=p.r,gT=p.gT;if(r-gT<0.01)return null;
-  var roeT=r+p.prem,h=p.hold==null?0:p.hold,g1=p.g1==null?p.lg:p.g1,m0=c.ni/c.rev,mT=p.tm,ty=Math.max(1,p.ty);
+  var roeT=r+p.prem,h=p.hold==null?0:p.hold,g1=p.g1==null?p.lg:p.g1,mN=c.ni/c.rev,mT=p.tm,ty=Math.max(1,p.ty),mC=c.ocf!=null?c.ocf/c.rev:null,m0=mC!=null?Math.min(mC,mT):mN;
   var rev=c.rev,sum=0,rows=[],ni=0,t,g,m,rr,f,pv;
   for(t=1;t<=10;t++){
     g=t<=h?g1:g1+(gT-g1)*(t-h-1)/(9-h);rev*=1+g;
@@ -244,7 +247,7 @@ function dcfLoss(c,p){
     rows.push({t:t,g:g,roe:roeT,m:m,ni:ni,rr:rr,f:f,pv:pv});
   }
   var pvTv=ni*(1+gT)*(1-clamp(gT/roeT,0,1))/(r-gT)/Math.pow(1+r,10),val=sum+pvTv;
-  return{val:val,rows:rows,pvTv:pvTv,sum:sum,g1:g1,roe0:null,roeT:roeT,fpe:null,ps:c.sh>0?Math.max(val,0)/c.sh:null,alt:true,m0:m0,mT:mT,ty:ty};
+  return{val:val,rows:rows,pvTv:pvTv,sum:sum,g1:g1,roe0:null,roeT:roeT,fpe:null,ps:c.sh>0?Math.max(val,0)/c.sh:null,alt:true,m0:m0,mN:mN,mC:mC,mT:mT,ty:ty};
 }
 // reverse DCF: year-1 growth that makes DCF value equal the market cap ($M)
 function implied(c,mc){
@@ -338,6 +341,7 @@ function passes(i){
 var tot=0,act=[];
 function compute(){
   hasPrice=Object.keys(price).length>0;
+  C.forEach(function(c){var o=ov[c.sym];c.sh=(o&&o.sh>0)?o.sh:(c.sh0!=null?c.sh0:c.shE)});
   D=C.map(function(c){return dcf(c,pf(c))});
   IG=C.map(function(c){var p=price[c.sym];return(p>0&&c.sh>0)?implied(c,p*c.sh):null});
   M.forEach(function(m){V[m.k]=C.map(m.f)});
@@ -537,7 +541,7 @@ function openCompany(c){
   $('co').innerHTML='<a class="back" href="#">← All companies</a>'
   +'<div class="chead"><div><h2>'+esc(c.name)+'</h2><div class="sub"><span>'+esc(c.sym)+'</span><span>'+esc(c.sec)+'</span><span>Fiscal year ended '+esc(c.fye||'n/a')+'</span><a href="'+sec+'" target="_blank" rel="noopener">10-K filings on SEC.gov</a></div></div><div class="big" id="cBig"></div></div>'
   +'<div class="card"><h3>Latest annual figures</h3><dl class="facts">'
-  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh==null?NA:c.sh.toFixed(0)+'M']].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
+  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh0!=null?c.sh0.toFixed(0)+'M':(c.shE!=null?'~'+c.shE.toFixed(0)+'M (estimated)':NA)]].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
   +'<div class="card"><h3>Score breakdown</h3><div class="tw" id="cScore"></div></div>'
   +'<div class="card"><h3>DCF valuation</h3><div class="ctl">'
   +'<div class="slider"><label for="cg1"><span id="cg1l">Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="40" step="0.5"></div>'
@@ -545,6 +549,7 @@ function openCompany(c){
   +'<div class="slider"><label for="cgT"><span>Terminal growth</span><output id="cgTo"></output></label><input type="range" id="cgT" min="0" max="4" step="0.25"></div>'
   +'<div class="slider" id="cTmW" hidden><label for="cTm"><span>Target net margin</span><output id="cTmo"></output></label><input type="range" id="cTm" min="0" max="40" step="1"></div>'
   +'<div class="slider" id="cTyW" hidden><label for="cTy"><span>Years to reach it</span><output id="cTyo"></output></label><input type="range" id="cTy" min="1" max="10" step="1"></div>'
+  +'<div class="slider" id="cShW" hidden><label for="cSh"><span id="cShl">Shares (millions)</span></label><input type="text" id="cSh" inputmode="decimal"></div>'
   +'<div class="slider"><label for="cPrice"><span>Share price (optional)</span></label><input type="text" id="cPrice" inputmode="decimal" placeholder="$" value="'+(price[c.sym]||'')+'"></div></div>'
   +'<div class="row"><button type="button" id="cReset">Reset to defaults</button></div><div id="cDcf"></div></div>'
   +'<div class="card"><h3>Most similar companies</h3><p class="small">Closest on the scored measures, using your current scoring method.</p><div class="tw" id="cPeers"></div></div>';
@@ -555,6 +560,7 @@ function openCompany(c){
   $('cgT').oninput=function(e){setOv('gT',+e.target.value/100)};
   $('cTm').oninput=function(e){setOv('tm',+e.target.value/100)};
   $('cTy').oninput=function(e){setOv('ty',+e.target.value)};
+  $('cSh').onchange=function(e){var v=parseFloat(e.target.value.replace(/,/g,''));ov[c.sym]=ov[c.sym]||{};if(v>0)ov[c.sym].sh=v;else delete ov[c.sym].sh;save();update()};
   $('cReset').onclick=function(){delete ov[c.sym];save();update()};
   $('cPrice').onchange=function(e){var v=parseFloat(e.target.value.replace(/[$,]/g,''));if(v>0)userPrice[c.sym]=v;else delete userPrice[c.sym];rebuildPrice();save();update()};
   if(!Object.keys(s).length)delete ov[c.sym];
@@ -576,7 +582,9 @@ function paintCompany(){
   var o=ov[c.sym]||{};
   $('cReset').hidden=!Object.keys(o).length;
   var g1=d?d.g1:(o.g1!=null?o.g1:0.05),alt=!!(d&&d.alt);
-  $('cg1l').textContent=alt?'Revenue growth, year 1':'Growth, year 1';$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
+  $('cg1l').textContent=alt?'Revenue growth, year 1':'Growth, year 1';
+  var noSh=c.sh0==null;$('cShW').hidden=!noSh;
+  if(noSh){$('cSh').placeholder=c.shE!=null?'~'+c.shE.toFixed(0)+' (estimated)':'enter share count';$('cShl').textContent=c.shE!=null?'Shares (millions): not reported, estimated from net income ÷ EPS':'Shares (millions): not reported'}$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
   if(alt){$('cTm').value=(d.mT*100).toFixed(0);$('cTmo').textContent=(d.mT*100).toFixed(0)+'%';$('cTy').value=d.ty;$('cTyo').textContent=d.ty+' yrs'}
   $('cg1').value=(g1*100).toFixed(1);$('cg1o').textContent=(g1*100).toFixed(1)+'%'+(o.g1==null?' (auto)':'');
   $('cr').value=p.r*100;$('cro').textContent=(p.r*100).toFixed(2)+'%';
@@ -585,7 +593,7 @@ function paintCompany(){
   var pr=price[c.sym],mc=(pr&&c.sh>0)?pr*c.sh:null;
   var r='<div class="res"><div><span>Value per share</span><b>'+(d.ps==null?'n/a':'$'+d.ps.toFixed(2))+'</b></div><div><span>Equity value</span><b>'+fmtM(d.val)+'</b></div>'+(d.alt?'<div><span>Value / revenue</span><b>'+(d.val/c.rev).toFixed(1)+'x</b></div>':'<div><span>Fair P/E</span><b>'+d.fpe.toFixed(1)+'x</b></div>')
    +(pr&&d.ps?'<div><span>Upside vs. $'+pr.toFixed(2)+'</span><b class="'+(d.ps>=pr?'pos':'neg')+'">'+F(d.ps/pr-1,'u')+'</b></div><div><span>Market P/E</span><b>'+(mc&&c.ni>0?(mc/c.ni).toFixed(1)+'x':'n/a')+'</b></div>':'')+'</div>'
-   +scenHTML(c,d,p,pr,mc)+'<p class="small">'+(d.val>0?'Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. ':'Projected losses outweigh terminal value, so equity value is negative and value per share shows as $0. ')+(d.alt?'This company has negative net income, so it is valued on revenue: net margin moves from '+(d.m0*100).toFixed(1)+'% to '+(d.mT*100).toFixed(1)+'% over '+d.ty+' years, and loss years count as cash burn. Dilution and debt are not modelled.':'Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.')+(c.eq<=0&&!d.alt?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
+   +scenHTML(c,d,p,pr,mc)+'<p class="small">'+(d.val>0?'Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. ':'Projected losses outweigh terminal value, so equity value is negative and value per share shows as $0. ')+(d.alt?'This company has negative net income, so it is valued on revenue: '+(d.mC!=null?'the starting margin follows operating cash flow ('+(d.mC*100).toFixed(1)+'% of revenue, capped at the target margin) instead of the accounting loss ('+(d.mN*100).toFixed(1)+'%), because non-cash charges can overstate cash burn, and ':'')+'net margin moves from '+(d.m0*100).toFixed(1)+'% to '+(d.mT*100).toFixed(1)+'% over '+d.ty+' years, and loss years count as cash burn. Dilution and debt are not modelled.':'Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.')+(c.eq<=0&&!d.alt?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
    +'<div class="tw"><table><thead><tr><th>Year</th><th>'+(d.alt?'Revenue growth':'Growth')+'</th><th>'+(d.alt?'Net margin':'ROE')+'</th><th>Net income</th><th>Reinvested</th><th>Free cash to equity</th><th>Present value</th></tr></thead><tbody>'
    +d.rows.map(function(x){return'<tr><td>'+x.t+'</td><td>'+(x.g*100).toFixed(1)+'%</td><td>'+((d.alt?x.m:x.roe)*100).toFixed(1)+'%</td><td>'+fmtM(x.ni)+'</td><td>'+(x.rr*100).toFixed(0)+'%</td><td>'+fmtM(x.f)+'</td><td>'+fmtM(x.pv)+'</td></tr>'}).join('')
    +'<tr><td>Terminal</td><td>'+(p.gT*100).toFixed(1)+'%</td><td>'+((d.alt?d.mT:d.roeT)*100).toFixed(1)+'%</td><td></td><td></td><td></td><td>'+fmtM(d.pvTv)+'</td></tr></tbody></table></div>';
