@@ -95,7 +95,7 @@ def _annual(entries):
 
 def _ytd(entries, annual):
     if not annual: return None
-    xs=[x for x in entries if x.get("form")=="10-Q" and x.get("start") and x["start"]>annual["end"] and 120<=(_days(x) or 0)<=310]
+    xs=[x for x in entries if x.get("form")=="10-Q" and x.get("start") and x["start"]>annual["end"] and 70<=(_days(x) or 0)<=310]
     return max(xs,key=lambda x:(x["end"],x["filed"])) if xs else None
 
 def _prior_ytd(entries, current):
@@ -225,7 +225,12 @@ def build_ttm_report(prices, published_rows):
         sym=c["Symbol"].replace("-","."); sector=c.get("GICS Sector","")
         try: payload=_json_cache(cik,ua)
         except Exception as e:
-            missing[sym]=[f"SEC Company Facts request failed: {e}"]; continue
+            why=f"SEC Company Facts request failed: {type(e).__name__}: {e}"
+            missing[sym]=[why]
+            nullrow=[sym,c.get("Security",""),sector,None,None,None,None,None,None,None,None,None,cik]
+            out.append(nullrow)
+            for field in FIELDS: audits.append(_audit_row(sym,field,None,None,[why]))
+            continue
         vals={}; sources={}; company_flags=[]
         for field in ("revenue","operatingIncome","netIncome","operatingCashFlow","epsDiluted"):
             value,source,tag,fl=_select_flow(payload,field,sector)
