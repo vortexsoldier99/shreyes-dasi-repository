@@ -214,6 +214,8 @@ def build_ttm_report(prices, published_rows):
     ua=os.environ.get("SEC_USER_AGENT","").strip()
     if not ua: raise RuntimeError("SEC_USER_AGENT GitHub secret/environment variable is required")
     constituents=_constituents(ua)
+    if not 480 <= len(constituents) <= 520:
+        raise RuntimeError(f"Expected 480–520 constituent rows before CIK dedupe; got {len(constituents)}")
     # Keep class A where CIKs are shared; do not duplicate a registrant.
     bycik={}
     for c in constituents:
@@ -222,6 +224,8 @@ def build_ttm_report(prices, published_rows):
         sym=c.get("Symbol","").replace("-",".")
         if cik not in bycik or SYMBOL_PREF.get(sym,5)<SYMBOL_PREF.get(bycik[cik].get("Symbol","").replace("-","."),5):
             bycik[cik]=c
+    if not 495 <= len(bycik) <= 505:
+        raise RuntimeError(f"Expected about 495–505 companies after CIK dedupe; got {len(bycik)}")
     published={r[0]:r for r in published_rows}
     out=[]; audits=[]; comp=[]; computations={}; missing={}; counts={"TTM":0,"annual":0}
     flags_count={"stale":0,"multi":0,"share_outlier":0,"crosscheck":0,"eps_split":0}
