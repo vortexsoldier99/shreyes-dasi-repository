@@ -48,7 +48,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html data/ttm_rows.json data/audit.csv data/reconciliation.md
+          git add index.html
+          for file in data/ttm_rows.json data/audit.csv data/reconciliation.md; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
           if git diff --cached --quiet; then
             echo "No generated-page changes to commit."
           else
