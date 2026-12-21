@@ -120,8 +120,9 @@ def render(rows: list[list[Any]], snapshot_date: str, prices: dict[str, Any]) ->
 def main() -> int:
     rows, snapshot = make_fundamentals()
     price_data = fetch_prices([r[0] for r in rows])
+    rows_for_enrichment = [row.copy() for row in rows]
     try:
-        rows = fill_missing_shares(rows, price_data["prices"])
+        rows = fill_missing_shares(rows_for_enrichment, price_data["prices"])
     except Exception as exc:
         print(f"Share-count enrichment failed; continuing with original rows: {exc}", file=sys.stderr)
     render(rows, snapshot, price_data)
