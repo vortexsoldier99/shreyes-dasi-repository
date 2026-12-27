@@ -74,9 +74,11 @@ def make_fundamentals() -> tuple[list[list[Any]], str]:
     # and EPS on the pre-split basis; adjust both to keep per-share data aligned.
     for row in rows:
         if row[0] == "SNDK" and row[11] and row[11] < "2026-11-20":
-            if row[9] is not None:
+            # Guard against the upstream CSV eventually publishing restated,
+            # already split-adjusted historical values.
+            if row[9] is not None and row[9] < 300:
                 row[9] = round(row[9] * 8, 1)
-            if row[10] is not None:
+            if row[10] is not None and row[10] > 20:
                 row[10] = round(row[10] / 8, 2)
     rows.sort(key=lambda r: r[0])
     validate(rows)
