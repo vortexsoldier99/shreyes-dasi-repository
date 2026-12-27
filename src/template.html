@@ -26,7 +26,7 @@ header{padding:28px clamp(16px,4vw,40px) 8px;max-width:1500px;margin:0 auto}
 h1,h2{font-family:"Instrument Serif",Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em}
 h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 8px}
 header p{margin:0;max-width:66ch;color:var(--mute)}
-.wrap{display:grid;grid-template-columns:350px 1fr;gap:20px;max-width:1500px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 30px;align-items:start}
+.wrap{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:20px;width:100%;max-width:1500px;margin:0 auto;padding:16px clamp(16px,4vw,40px) 30px;align-items:start}.wrap>*{min-width:0}.wrap>section{min-width:0}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 16px 16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
 details{border-bottom:1px solid var(--line);padding:10px 0}
 details:last-child{border-bottom:0}
@@ -116,7 +116,7 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 .flag{background:var(--negbg);color:var(--neg);border-radius:10px;padding:0 8px;font-weight:600;cursor:help}
 .flags{margin:10px 0 0;padding-left:20px}.flags li{margin:3px 0}
 .plotbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}.plotbar label{display:flex;gap:6px;align-items:center;font-size:14px}
-@media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}}
 </style>
 </head>
 <body>
