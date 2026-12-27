@@ -5,6 +5,7 @@ import csv, datetime as dt, json, math, os, re, sys, tempfile, urllib.request
 from pathlib import Path
 from typing import Any
 from prices import fetch_prices
+from render_page import render_page
 from sec_ttm import build_ttm_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,23 +95,9 @@ def validate(rows: list[list[Any]]) -> None:
         if row[12] is not None and not re.fullmatch(r"\d{10}", row[12]):
             raise ValueError(f"Invalid CIK for {row[0]}.")
 
-def render(rows: list[list[Any]], snapshot_date: str, prices: dict[str, Any]) -> None:
-    template = TEMPLATE.read_text(encoding="utf-8")
-    markers = ("__DATA__", "__PRICES__", "__DATE__")
-    for marker in markers:
-        if template.count(marker) != 1:
-            raise ValueError(f"Template must contain exactly one {marker}.")
-    data_json = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    price_json = json.dumps(prices, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html = template.replace("__DATA__", data_json).replace("__PRICES__", price_json).replace("__DATE__", snapshot_date)
-    data_match = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)
-    price_match = re.search(r'<script id="prices" type="application/json">(.*?)</script>', html, re.S)
-    if not data_match or not price_match:
-        raise ValueError("Generated HTML is missing embedded JSON blocks.")
-    json.loads(data_match.group(1).replace("<\\/", "</"))
-    json.loads(price_match.group(1).replace("<\\/", "</"))
-    if any(m in html for m in markers):
-        raise ValueError("Unfilled template placeholder remains.")
+def render(rows: list[list[Any]], date_text: str, price_data: dict[str, Any]) -> None:
+    template_text = TEMPLATE.read_text(encoding="utf-8")
+    html = render_page(template_text, rows, price_data, date_text)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=OUTPUT.parent, delete=False) as f:
         f.write(html)
