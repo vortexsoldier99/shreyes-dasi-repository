@@ -109,6 +109,12 @@ tbody tr:hover td:nth-child(-n+2){background:var(--accent-soft)}
 .scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}.scen div{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.scen span{display:block;color:var(--mute);font-size:13px}.scen span.pos{color:var(--pos)}.scen span.neg{color:var(--neg)}.scen b{font:400 26px/1.2 "Instrument Serif",Georgia,serif}
 svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-size:11px}.plot circle{cursor:pointer;stroke:var(--panel);stroke-width:.6}.plot circle:hover{stroke:var(--ink);stroke-width:1.5}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.grade{display:inline-block;min-width:24px;text-align:center;font-weight:700;border-radius:5px;padding:0 7px;color:#fff}
+.gA{background:#12794a}.gB{background:#4f8f35}.gC{background:#8a6d12}.gD{background:#b5581f}.gF{background:#b3312b}
+.grade.big{font:400 46px/1 "Instrument Serif",Georgia,serif;padding:8px 20px;border-radius:10px}
+.rate{display:flex;gap:18px;align-items:center;margin-bottom:10px}.rate b{font-size:30px}
+.flag{background:var(--negbg);color:var(--neg);border-radius:10px;padding:0 8px;font-weight:600;cursor:help}
+.flags{margin:10px 0 0;padding-left:20px}.flags li{margin:3px 0}
 .plotbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:8px}.plotbar label{display:flex;gap:6px;align-items:center;font-size:14px}
 @media (max-width:900px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}}
 </style>
@@ -121,10 +127,16 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 </header>
 <div class="wrap">
   <aside>
-    <details open><summary>Weights</summary>
+    <details open><summary>Custom score: your weights</summary>
+      <div class="hint">Your own formula. Move the sliders to decide what makes a good company. It drives the Custom score column and the Verdict. It is separate from the Fundamental rating.</div>
       <div class="presets" id="presets"></div>
       <div id="sliders"></div>
       <div class="formula" id="formula"></div>
+    </details>
+    <details><summary>Fundamental rating: pillar weights</summary>
+      <div class="hint">The Fundamental rating is a standardized assessment of quality and valuation, separate from your custom score. It blends six pillars. Inside each pillar every measure counts equally. A pillar with no data is left out instead of scored neutral, and Confidence shows how much real data stands behind each rating. Grades are relative: A is the top 15%, B the next 25%, C the next 30%, D the next 20%, F the bottom 10%.</div>
+      <div id="pillars"></div>
+      <div class="row"><button type="button" id="resetPil">Reset pillar weights</button></div>
     </details>
     <details><summary>Saved formulas</summary>
       <div class="row"><input type="text" id="fname" placeholder="Name this formula" aria-label="Formula name" style="flex:1;min-width:0"><button type="button" id="saveF">Save</button></div>
@@ -151,7 +163,7 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
       <div id="vsliders"></div>
     </details>
     <details><summary>Share prices</summary>
-      <div class="hint">Daily closing prices are loaded automatically. Paste one ticker and price per line (for example <code>AAPL, 190.25</code>) to override that ticker. Your overrides stay in this browser.</div>
+      <div class="hint">Daily closing prices load automatically. To override some, paste one ticker and price per line (for example <code>AAPL, 190.25</code>). Your overrides stay in this browser and win over the daily prices.</div>
       <textarea id="pricebox" aria-label="Prices" placeholder="AAPL, 190.25&#10;MSFT, 410.10"></textarea>
       <div class="row"><button id="loadPrices" type="button">Load prices</button><button id="clearPrices" type="button">Clear</button></div>
       <div class="hint" id="priceStatus"></div>
@@ -179,9 +191,10 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 </div>
 <section id="co" hidden></section>
 <div class="note">
-  <p>The score measures business quality. DCF upside measures price against a model of future cash. A great company can score high and still look expensive, so the Verdict column shows both side by side once prices are loaded.</p>
+  <p>The custom score reflects the formula you set. DCF upside measures price against a model of future cash. A great company can score high and still look expensive, so the Verdict column shows both side by side once prices are loaded.</p>
+  <p>The Fundamental rating is a standardized assessment, separate from your custom score. It combines six pillars: profitability, capital efficiency, cash quality, balance sheet, intrinsic value and market valuation. Grades from A to F are relative to the other companies that pass your screens.</p>
   <p>Scores blend how each company ranks on the measures you weight. Missing values follow your option above. A company is ranked only if it passes all your screens.</p>
-  <p>The DCF is a ten-year free cash flow to equity model (companies with negative net income are valued on revenue and a target margin instead). Annual reports here show cash from operations but not capital spending, so reinvestment is estimated as growth divided by return on equity. Growth is estimated from ROE because the data holds one year only, so treat values as a starting point and adjust the assumptions.</p>
+  <p>The DCF is an earnings-based valuation, not a conventional free cash flow model. It projects net income for ten years and treats the share not reinvested as cash to shareholders (companies with negative net income are valued on revenue and a target margin instead). Annual reports here show cash from operations but not capital spending, so reinvestment is estimated as growth divided by return on equity. Growth is estimated from ROE because the data holds one year only, so treat values as a starting point and adjust the assumptions.</p>
   <p>Fundamentals come from each company’s latest 10-K (SEC EDGAR), compiled by the datasets/s-and-p-500-companies-financials project (CC BY-SA 4.0), snapshot of __DATE__. Not investment advice.</p>
 </div>
 <script id="data" type="application/json">__DATA__</script>
@@ -191,7 +204,8 @@ svg.plot{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-s
 var RAW=JSON.parse(document.getElementById('data').textContent);
 var C=RAW.map(function(r,i){return{i:i,sym:r[0],name:r[1],sec:r[2],rev:r[3],op:r[4],ni:r[5],as:r[6],eq:r[7],ocf:r[8],sh:r[9],eps:r[10],fye:r[11],cik:r[12],id:r[0].replace(/[^A-Za-z0-9]/g,'-')}});
 // share count: reported, else net income / EPS when both exist and agree in sign, else entered by the user
-C.forEach(function(c){c.sh0=c.sh;c.shE=null;});
+C.forEach(function(c){c.sh0=c.sh;c.shE=null;
+  if(c.sh==null&&c.eps&&Math.abs(c.eps)>0.05&&c.ni!=null&&c.ni*c.eps>0){var e=c.ni/c.eps;if(e>=5&&e<=30000)c.shE=e}});
 var BYID={},BYN={};C.forEach(function(c){BYID[c.id]=c;BYN[c.sym.toUpperCase().replace(/[^A-Z0-9]/g,'')]=c});
 var $=function(id){return document.getElementById(id)};
 var NA='<span class="na">–</span>';
@@ -206,15 +220,16 @@ function F(v,t){
 }
 // state
 var G={r:.085,gT:.025,prem:.05,rr:.4,hold:5,lg:.10,ty:5};
-var W={},DIR={},method='pct',scope='all',missing='neutral',gates=[],ov={},basePrice={},userPrice={},price={};
+var W={},DIR={},method='pct',scope='all',missing='neutral',gates=[],ov={},price={},basePrice={},userPrice={},priceAsof='';
 var view='table',cx='opm',cy='roe',sortKey='score',sortDir=-1,limit=100,q='',sector='',cur=null,scrollY0=0;
 var scoreMed=50,IG=[],saved={},D=[],V={},N={},S=[],pass=[],rankOf=[],hasPrice=false;
-var priceMeta=(function(){try{return JSON.parse(document.getElementById('prices').textContent||'{}')}catch(e){return {}}})();
-var priceAsOf=priceMeta.asof||'';
-basePrice=priceMeta.prices&&typeof priceMeta.prices==='object'?priceMeta.prices:{};
-function rebuildPrice(){price=Object.assign({},basePrice,userPrice);hasPrice=Object.keys(price).length>0;}
-function load(){try{var s=JSON.parse(localStorage.getItem('sp500ranker')||'{}');ov=s.ov||{};userPrice=s.userPrice||s.price||{};saved=s.saved||{}}catch(e){ov={};userPrice={};saved={}}rebuildPrice();}
-function save(){try{localStorage.setItem('sp500ranker',JSON.stringify({ov:ov,saved:saved,userPrice:userPrice}))}catch(e){}}
+function mergePrices(){price=Object.assign({},basePrice,userPrice)}
+function load(){
+  try{var s=JSON.parse(localStorage.getItem('sp500ranker')||'{}');ov=s.ov||{};userPrice=s.price||{};saved=s.saved||{}}catch(e){}
+  try{var pb=JSON.parse(document.getElementById('prices').textContent);basePrice=pb.prices||{};priceAsof=pb.asof||''}catch(e){}
+  mergePrices();
+}
+function save(){try{localStorage.setItem('sp500ranker',JSON.stringify({ov:ov,price:userPrice,saved:saved}))}catch(e){}}
 // DCF: ten-year FCFE, growth and ROE fade, reinvestment = growth / ROE
 function pf(c){var o=ov[c.sym]||{};return{r:o.r!=null?o.r:G.r,gT:o.gT!=null?o.gT:G.gT,g1:o.g1!=null?o.g1:null,prem:G.prem,rr:G.rr,hold:G.hold,lg:G.lg,ty:o.ty!=null?o.ty:G.ty,tm:o.tm!=null?o.tm:(SECM[c.sec]||.1)}}
 function dcf(c,p){
@@ -225,7 +240,7 @@ function dcf(c,p){
   var g1=p.g1==null?clamp(roe0*p.rr,0.02,0.15):p.g1;
   var ni=c.ni,sum=0,rows=[],t,g,roe,rr,f,pv;
   for(t=1;t<=10;t++){
-    g=t<=h?g1:g1+(gT-g1)*(t-h-1)/(9-h);roe=roe0+(roeT-roe0)*t/10;ni*=1+g;rr=clamp(g/roe,0,1);f=ni*(1-rr);pv=f/Math.pow(1+r,t);sum+=pv;
+    g=t<=Math.max(h,1)?g1:g1+(gT-g1)*(t-Math.max(h,1))/(10-Math.max(h,1));roe=roe0+(roeT-roe0)*t/10;ni*=1+g;rr=clamp(g/roe,0,1);f=ni*(1-rr);pv=f/Math.pow(1+r,t);sum+=pv;
     rows.push({t:t,g:g,roe:roe,ni:ni,rr:rr,f:f,pv:pv});
   }
   var tv=ni*(1+gT)*(1-clamp(gT/roeT,0,1))/(r-gT),pvTv=tv/Math.pow(1+r,10),val=sum+pvTv;
@@ -240,7 +255,7 @@ function dcfLoss(c,p){
   var roeT=r+p.prem,h=p.hold==null?0:p.hold,g1=p.g1==null?p.lg:p.g1,mN=c.ni/c.rev,mT=p.tm,ty=Math.max(1,p.ty),mC=c.ocf!=null?c.ocf/c.rev:null,m0=mC!=null?Math.min(mC,mT):mN;
   var rev=c.rev,sum=0,rows=[],ni=0,t,g,m,rr,f,pv;
   for(t=1;t<=10;t++){
-    g=t<=h?g1:g1+(gT-g1)*(t-h-1)/(9-h);rev*=1+g;
+    g=t<=Math.max(h,1)?g1:g1+(gT-g1)*(t-Math.max(h,1))/(10-Math.max(h,1));rev*=1+g;
     m=t>=ty?mT:m0+(mT-m0)*t/ty;ni=rev*m;
     rr=m>0?clamp(g/roeT,0,1):0;f=ni*(1-rr);pv=f/Math.pow(1+r,t);sum+=pv;
     rows.push({t:t,g:g,roe:roeT,m:m,ni:ni,rr:rr,f:f,pv:pv});
@@ -286,7 +301,10 @@ var M=[
  {k:'sz',g:'Strength and size',l:'Revenue size',t:'b',u:1,d:1,f:function(c){return c.rev>0?Math.log(c.rev):null},disp:function(c){return F(c.rev,'b')}},
  {k:'fpe',g:'DCF model',l:'DCF fair P/E',sl:'DCF fair P/E',t:'x',u:1,d:1,tip:'DCF equity value ÷ net income. Reflects growth, returns and your assumptions',f:function(c,i){return D[i]?D[i].fpe:null}},
  {k:'up',g:'Needs prices',l:'Upside to DCF value',t:'u',u:100,d:1,px:1,f:function(c,i){var p=price[c.sym];return(D[i]&&D[i].ps&&p>0)?D[i].ps/p-1:null}},
- {k:'ey',g:'Needs prices',l:'Earnings yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.ni>0&&c.sh>0&&p>0)?c.ni/(p*c.sh):null}}
+ {k:'ey',g:'Needs prices',l:'Earnings yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.ni>0&&c.sh>0&&p>0)?c.ni/(p*c.sh):null}},
+ {k:'cfy',g:'Needs prices',l:'Cash flow yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.ocf>0&&c.sh>0&&p>0)?c.ocf/(p*c.sh):null}},
+ {k:'sy',g:'Needs prices',l:'Sales yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.rev>0&&c.sh>0&&p>0)?c.rev/(p*c.sh):null}},
+ {k:'by',g:'Needs prices',l:'Book yield',t:'p',u:100,d:1,px:1,f:function(c){var p=price[c.sym];return(c.eq>0&&c.sh>0&&p>0)?c.eq/(p*c.sh):null}}
 ];
 var MK={};M.forEach(function(m){MK[m.k]=m;DIR[m.k]=m.d;W[m.k]=0});
 function isOn(m){return!m.px||hasPrice}
@@ -310,7 +328,7 @@ function mkStat(vs){
   var mu=s/n;return{s:vs,n:n,lo:lo,hi:hi,mu:mu,sd:Math.sqrt(Math.max(s2/n-mu*mu,0))||1};
 }
 function sc(st,v){
-  if(method==='pct'){var lo=0,hi=st.n;while(lo<hi){var m=(lo+hi)>>1;if(st.s[m]<v)lo=m+1;else hi=m}return st.n>1?lo/(st.n-1)*100:50}
+  if(method==='pct'){var lo=0,hi=st.n,m;while(lo<hi){m=(lo+hi)>>1;if(st.s[m]<v)lo=m+1;else hi=m}var u=lo,h2=st.n;while(u<h2){m=(u+h2)>>1;if(st.s[m]<=v)u=m+1;else h2=m}return st.n>1?((lo+u-1)/2)/(st.n-1)*100:50}
   return 100*phi((clamp(v,st.lo,st.hi)-st.mu)/st.sd);
 }
 var SECS={};C.forEach(function(c){(SECS[c.sec]=SECS[c.sec]||[]).push(c.i)});
@@ -344,6 +362,7 @@ function compute(){
   D=C.map(function(c){return dcf(c,pf(c))});
   IG=C.map(function(c){var p=price[c.sym];return(p>0&&c.sh>0)?implied(c,p*c.sh):null});
   M.forEach(function(m){V[m.k]=C.map(m.f)});
+  C.forEach(function(c,i){if(c.fin===undefined)c.fin=FINRE.test(c.sec);if(c.fin)FINX.forEach(function(k){V[k][i]=null})});
   M.forEach(function(m){N[m.k]=normalize(V[m.k])});
   act=M.filter(function(m){return isOn(m)&&W[m.k]>0});
   tot=0;act.forEach(function(m){tot+=W[m.k]});
@@ -351,14 +370,64 @@ function compute(){
   pass=C.map(function(_,i){return i}).filter(passes).sort(function(a,b){return S[b]-S[a]||a-b});
   rankOf=C.map(function(){return null});pass.forEach(function(i,r){rankOf[i]=r+1});
   var sv=pass.map(function(i){return S[i]}).sort(function(a,b){return a-b});scoreMed=sv.length?sv[sv.length>>1]:50;
+  rate();
+}
+// comprehensive rating: six pillars, each the plain average of its measures (default directions)
+var PIL=[
+ {k:'pf',l:'Profitability',m:['opm','nm'],w:15},
+ {k:'ce',l:'Capital efficiency',m:['roe','roa','at'],w:20},
+ {k:'cq',l:'Cash quality',m:['cm','cc','acc'],w:20},
+ {k:'bs',l:'Balance sheet and scale',m:['er','sz'],w:10},
+ {k:'iv',l:'Intrinsic value (DCF)',m:['fpe','up'],w:15},
+ {k:'mv',l:'Market valuation',m:['ey','cfy','sy','by'],w:20}
+];
+var PWt={};PIL.forEach(function(p){PWt[p.k]=p.w});
+// banks, insurers, brokers: cash flow, leverage and turnover are not comparable, so those measures are left out for them
+var FINRE=/Bank|(Property|Life|Multi-line).*Insurance|Reinsurance|Brokerage|Consumer Finance|Capital Markets|Custody|Asset Management|Mortgage|Thrift/i,FINX=['opm','cm','cc','acc','at','er','cfy'];
+var PS={},R=[],CONF=[],GR=[],RR=[],FL=[];
+function ndir(m,i){var n=N[m.k][i];return n!=null&&m.d<0?100-n:n}
+function rate(){
+  var act=PIL.filter(function(p){return PWt[p.k]>0});
+  PIL.forEach(function(p){PS[p.k]=C.map(function(c,i){var s=0,n=0;p.m.forEach(function(k){var m=MK[k];if(!isOn(m))return;var v=ndir(m,i);if(v!=null){s+=v;n++}});return n?s/n:null})});
+  R=C.map(function(c,i){
+    var s=0,w=0,cw=0,tw=0;
+    act.forEach(function(p){
+      var en=p.m.filter(function(k){return isOn(MK[k])&&!(c.fin&&FINX.indexOf(k)>=0)});if(!en.length)return;
+      tw+=PWt[p.k];var v=PS[p.k][i];
+      if(v!=null){s+=PWt[p.k]*v;w+=PWt[p.k];cw+=PWt[p.k]*en.filter(function(k){return N[k][i]!=null}).length/en.length}
+    });
+    CONF[i]=tw?cw/tw:null;return w?s/w:null;
+  });
+  var ids=pass.filter(function(i){return R[i]!=null}).sort(function(a,b){return R[b]-R[a]||a-b});
+  GR=C.map(function(){return null});RR=C.map(function(){return null});
+  ids.forEach(function(i,r){RR[i]=r+1;var q=r/ids.length;GR[i]=q<.15?'A':q<.4?'B':q<.7?'C':q<.9?'D':'F'});
+  FL=C.map(function(c,i){return flagsFor(c,i)});
+}
+function flagsFor(c,i){
+  var f=[],d=D[i],pr=price[c.sym];
+  if(c.ni!=null&&c.ni<=0)f.push('Net income is negative');
+  else if(V.cc[i]!=null&&V.cc[i]<0.8)f.push('Operating cash flow covers only '+(V.cc[i]*100).toFixed(0)+'% of earnings');
+  if(c.eq!=null&&c.eq<=0)f.push('Negative equity');
+  if(N.acc[i]!=null&&N.acc[i]>=90)f.push('High accruals: earnings are weakly backed by cash');
+  if(d&&d.alt)f.push('DCF is revenue-based because the company is loss-making');
+  else if(d&&d.val>0&&d.pvTv/d.val>0.8)f.push('DCF value is '+(d.pvTv/d.val*100).toFixed(0)+'% terminal value');
+  if(c.sh0==null)f.push(c.shE!=null?'Share count is estimated':'No share count available');
+  if(c.fye&&(Date.now()-new Date(c.fye))/864e5>456)f.push('Financial data is older than 15 months');
+  if(hasPrice&&pr&&c.sh>0&&c.ni>0&&d&&d.fpe&&(pr*c.sh/c.ni)>2*d.fpe)f.push('Trades at more than twice its DCF fair P/E');
+  if(CONF[i]!=null&&CONF[i]<.65)f.push('Low data coverage for this rating');
+  return f;
 }
 // table columns
 var COLS=[
  {k:'rank',l:'#',a:1,g:function(i){return rankOf[i]}},
  {k:'name',l:'Company',s:1,a:1,g:function(i){return C[i].name}},
  {k:'sec',l:'Sector',s:1,a:1,g:function(i){return C[i].sec}},
- {k:'score',l:'Score',g:function(i){return S[i]}}
+ {k:'score',l:'Custom score',tip:'Your own formula from the weights panel',g:function(i){return S[i]}},
+ {k:'rating',l:'Fundamental rating',tip:'Standardized six-pillar rating of quality and valuation, with an A to F grade. It does not change with your custom weights',g:function(i){return R[i]},h:function(i){return R[i]==null?NA:(GR[i]?'<span class="grade g'+GR[i]+'">'+GR[i]+'</span> ':'')+R[i].toFixed(0)}},
+ {k:'conf',l:'Confidence',t:'p',tip:'Share of the rating backed by actual data',g:function(i){return CONF[i]},h:function(i){return CONF[i]==null?NA:(CONF[i]*100).toFixed(0)+'%'}},
+ {k:'flags',l:'Flags',a:1,tip:'Warnings about earnings quality, the DCF, share counts and data age. Hover the number to read them',g:function(i){return FL[i]?FL[i].length:null},h:function(i){var f=FL[i]||[];return f.length?'<span class="flag" title="'+esc(f.join('; '))+'">'+f.length+'</span>':'<span class="na">0</span>'}}
 ];
+PIL.forEach(function(p){COLS.push({k:'p_'+p.k,l:p.l,tip:'Pillar score from 0 to 100',g:function(i){return PS[p.k]?PS[p.k][i]:null},h:function(i){var v=PS[p.k]?PS[p.k][i]:null;return v==null?NA:v.toFixed(0)}})});
 ['opm','nm','roe','roa','cm','cc','acc','at','er'].forEach(function(k){var m=MK[k];COLS.push({k:k,l:m.sl,tip:m.tip,t:m.t,a:m.d<0,g:function(i){return V[k][i]}})});
 COLS.push({k:'rev',l:'Revenue',t:'b',g:function(i){return C[i].rev}},{k:'ni',l:'Net income',t:'b',g:function(i){return C[i].ni}},
  {k:'ps',l:'DCF value / share',t:'d',tip:'Equity value from the DCF ÷ diluted shares',g:function(i){return D[i]?D[i].ps:null}},
@@ -366,7 +435,7 @@ COLS.push({k:'rev',l:'Revenue',t:'b',g:function(i){return C[i].rev}},{k:'ni',l:'
  {k:'price',l:'Price',t:'d',g:function(i){return price[C[i].sym]||null}},
  {k:'up',l:'Upside',t:'u',g:function(i){return V.up[i]}},
  {k:'ig',l:'Implied growth',t:'p',tip:'Year-1 earnings growth the price implies, holding your other DCF assumptions',g:function(i){return IG[i]}},
- {k:'verdict',l:'Verdict',s:1,a:1,tip:'Is the score above or below the median, and does DCF upside rank above or below the median?',g:function(i){return verdict(i)}});
+ {k:'verdict',l:'Verdict',s:1,a:1,tip:'Is the custom score above or below the median, and does DCF upside rank above or below the median?',g:function(i){return verdict(i)}});
 // sidebar build
 var grp={};M.forEach(function(m){(grp[m.g]=grp[m.g]||[]).push(m)});
 var sh='';
@@ -377,7 +446,7 @@ Object.keys(grp).forEach(function(g){
 });
 $('sliders').innerHTML=sh;
 $('presets').innerHTML=Object.keys(PRESETS).map(function(p){return'<button type="button" data-p="'+p+'"'+(p==='Balanced'?' class="on"':'')+'>'+p+'</button>'}).join('');
-var VS=[['r','Discount rate',6,14,.25,8.5],['gT','Terminal growth',0,4,.25,2.5],['prem','Long-run ROE above discount rate',0,10,.5,5],['rr','Reinvestment used for auto growth',10,80,5,40],['hold','Years growth holds before fading',0,8,1,5,1],['lg','Loss-makers: revenue growth, year 1',0,40,1,10],['ty','Loss-makers: years to reach target margin',1,10,1,5,1]];
+var VS=[['r','Discount rate',6,14,.25,8.5],['gT','Terminal growth',0,4,.25,2.5],['prem','Long-run ROE above discount rate',0,10,.5,5],['rr','Reinvestment used for auto growth',10,80,5,40],['hold','Years at full growth before fading',1,8,1,5,1],['lg','Loss-makers: revenue growth, year 1',0,40,1,10],['ty','Loss-makers: years to reach target margin',1,10,1,5,1]];
 $('vsliders').innerHTML=VS.map(function(v){return'<div class="slider"><label for="v_'+v[0]+'"><span>'+v[1]+'</span><output id="vo_'+v[0]+'">'+v[5]+(v[6]?' yrs':'%')+'</output></label><input type="range" id="v_'+v[0]+'" min="'+v[2]+'" max="'+v[3]+'" step="'+v[4]+'" value="'+v[5]+'"></div>'}).join('');
 $('vsliders').addEventListener('input',function(e){var k=e.target.id.slice(2);var y=k==='hold'||k==='ty';G[k]=y?+e.target.value:+e.target.value/100;$('vo_'+k).textContent=e.target.value+(y?' yrs':'%');update()});
 $('sliders').addEventListener('input',function(e){if(e.target.id.indexOf('s_')!==0)return;W[e.target.id.slice(2)]=+e.target.value;clearOn();limit=100;update()});
@@ -391,6 +460,11 @@ Object.keys(SECS).sort().forEach(function(s){var o=document.createElement('optio
 $('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();limit=100;renderList()});
 $('sector').addEventListener('change',function(e){sector=e.target.value;limit=100;renderList()});
 $('more').addEventListener('click',function(){limit+=100;renderList()});
+// rating pillar sliders
+$('pillars').innerHTML=PIL.map(function(p){return'<div class="slider" id="pr_'+p.k+'"><label for="pw_'+p.k+'" title="'+esc(p.m.map(function(k){return MK[k].l}).join(', '))+'"><span>'+p.l+'</span><output id="pwo_'+p.k+'"></output></label><input type="range" id="pw_'+p.k+'" min="0" max="100" step="5"></div>'}).join('');
+function syncPillars(){PIL.forEach(function(p){var on=p.m.some(function(k){return isOn(MK[k])});$('pw_'+p.k).value=PWt[p.k];$('pw_'+p.k).disabled=!on;$('pwo_'+p.k).textContent=PWt[p.k];$('pr_'+p.k).classList.toggle('off',!on)})}
+$('pillars').addEventListener('input',function(e){if(e.target.id.indexOf('pw_')!==0)return;PWt[e.target.id.slice(3)]=+e.target.value;limit=100;update()});
+$('resetPil').addEventListener('click',function(){PIL.forEach(function(p){PWt[p.k]=p.w});update()});
 // screens
 function renderGates(){
   var opts=M.filter(function(m){return m.k!=='sz'}).map(function(m){return m});
@@ -411,7 +485,7 @@ function gchange(e){
   limit=100;update();
 }
 // saved formulas
-function snap(){return JSON.parse(JSON.stringify({W:W,DIR:DIR,method:method,scope:scope,missing:missing,gates:gates,G:G}))}
+function snap(){return JSON.parse(JSON.stringify({W:W,DIR:DIR,method:method,scope:scope,missing:missing,gates:gates,G:G,PW:PWt}))}
 function applySnap(o){
   if(!o||!o.W)throw new Error('bad');
   M.forEach(function(m){W[m.k]=+o.W[m.k]||0;DIR[m.k]=o.DIR&&o.DIR[m.k]===-1?-1:(o.DIR&&o.DIR[m.k]===1?1:m.d)});
@@ -421,6 +495,7 @@ function applySnap(o){
   $('method').value=method;$('missing').value=missing;
   Array.prototype.forEach.call($('scope').children,function(b){b.classList.toggle('on',b.getAttribute('data-s')===scope)});
   VS.forEach(function(v){var K=v[6]?1:100;$('v_'+v[0]).value=G[v[0]]*K;$('vo_'+v[0]).textContent=+(G[v[0]]*K).toFixed(2)+(v[6]?' yrs':'%')});
+  if(o.PW)PIL.forEach(function(p){if(typeof o.PW[p.k]==='number')PWt[p.k]=o.PW[p.k]});
   clearOn();renderGates();limit=100;update();
 }
 function renderSaved(){
@@ -444,9 +519,9 @@ $('loadPrices').addEventListener('click',function(){
     var c=BYN[p[0].toUpperCase().replace(/[^A-Z0-9]/g,'')],v=parseFloat(p[1].replace(/[$,]/g,''));
     if(c&&v>0)np[c.sym]=v;else if(l.trim()&&!isNaN(v))bad++;
   });
-  userPrice=np;rebuildPrice();save();update();
+  userPrice=np;mergePrices();save();update();
 });
-$('clearPrices').addEventListener('click',function(){userPrice={};rebuildPrice();$('pricebox').value='';save();update()});
+$('clearPrices').addEventListener('click',function(){userPrice={};mergePrices();$('pricebox').value='';save();update()});
 // sort
 $('head').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-sort');
@@ -455,16 +530,18 @@ $('head').addEventListener('click',function(e){
 });
 $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr');if(tr&&!e.target.closest('a'))location.hash=tr.getAttribute('data-id')});
 function syncControls(){
+  syncPillars();
   M.forEach(function(m){
     var on=isOn(m);$('s_'+m.k).value=W[m.k];$('s_'+m.k).disabled=!on;$('o_'+m.k).textContent=W[m.k];
     $('r_'+m.k).classList.toggle('off',!on);
     var b=document.querySelector('.dir[data-k="'+m.k+'"]');b.textContent=DIR[m.k]>0?'higher wins':'lower wins';b.title='Click to flip which direction scores better';
   });
   var parts=act.slice().sort(function(a,b){return W[b.k]-W[a.k]}).map(function(m){return Math.round(W[m.k]/tot*100)+'% '+m.l.toLowerCase()+(DIR[m.k]<0?' (lower is better)':'')});
-  $('formula').innerHTML=tot?'<b>Score</b> = '+parts.join(' + '):'Set at least one weight above zero to rank companies.';
+  $('formula').innerHTML=tot?'<b>Custom score</b> = '+parts.join(' + '):'Set at least one weight above zero to rank companies.';
   $('gateCount').textContent=gates.length?pass.length+' of '+C.length+' companies pass your screens.':'';
-  $('priceStatus').textContent=(priceAsOf?'Prices as of '+priceAsOf+' close. ':'No embedded daily prices available. ')+Object.keys(userPrice).length+' of your own overrides in use.';
-  $('pricebox').value=Object.keys(userPrice).map(function(s){return s+', '+userPrice[s]}).join('\n');
+  var nu=Object.keys(userPrice).length;
+  $('priceStatus').textContent=hasPrice?(priceAsof?'Prices as of '+priceAsof+' close. ':Object.keys(price).length+' prices loaded. ')+(nu?nu+' of your own overrides in use.':''):'No prices loaded. Price-based measures are switched off.';
+  if(!$('pricebox').value&&nu)$('pricebox').value=Object.keys(userPrice).map(function(s){return s+', '+userPrice[s]}).join('\n');
 }
 function drawPlot(){
   var ax=COLS.filter(function(c){return!c.s&&c.k!=='rank'});
@@ -485,7 +562,7 @@ function drawPlot(){
   var rX=rng('x'),rY=rng('y'),L=64,R=16,T=14,B=44,PW=900-L-R,PH=520-T-B;
   function px(v){return L+clamp((v-rX[0])/(rX[1]-rX[0]),0,1)*PW}
   function py(v){return T+PH-clamp((v-rY[0])/(rY[1]-rY[0]),0,1)*PH}
-  function lab(col,lg,v){return(lg?F(Math.pow(10,v),'b'):(col.k==='score'?v.toFixed(0):F(v,col.t))).replace(/<[^>]+>/g,'')}
+  function lab(col,lg,v){return(lg?F(Math.pow(10,v),'b'):(col.t===undefined?v.toFixed(0):F(v,col.t))).replace(/<[^>]+>/g,'')}
   var s='';
   for(var t=0;t<=5;t++){
     var vx=rX[0]+(rX[1]-rX[0])*t/5,vy=rY[0]+(rY[1]-rY[0])*t/5;
@@ -500,7 +577,7 @@ function drawPlot(){
   svg.innerHTML=s;
 }
 function cell(c,i){
-  var v=c.g(i);if(c.k==='verdict')return'<td class="txt">'+(v==null?NA:esc(v))+'</td>';if(c.k==='rank')return'<td class="rk">'+(v==null?NA:v)+'</td>';
+  var v=c.g(i);if(c.h)return'<td>'+c.h(i)+'</td>';if(c.k==='verdict')return'<td class="txt">'+(v==null?NA:esc(v))+'</td>';if(c.k==='rank')return'<td class="rk">'+(v==null?NA:v)+'</td>';
   if(c.k==='up')return'<td class="'+(v==null?'':v>=0?'pos':'neg')+'">'+F(v,'u')+'</td>';
   return'<td>'+F(v,c.t)+'</td>';
 }
@@ -540,9 +617,10 @@ function openCompany(c){
   $('co').innerHTML='<a class="back" href="#">← All companies</a>'
   +'<div class="chead"><div><h2>'+esc(c.name)+'</h2><div class="sub"><span>'+esc(c.sym)+'</span><span>'+esc(c.sec)+'</span><span>Fiscal year ended '+esc(c.fye||'n/a')+'</span><a href="'+sec+'" target="_blank" rel="noopener">10-K filings on SEC.gov</a></div></div><div class="big" id="cBig"></div></div>'
   +'<div class="card"><h3>Latest annual figures</h3><dl class="facts">'
-  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh0!=null?c.sh0.toFixed(0)+'M':NA]].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
-  +'<div class="card"><h3>Score breakdown</h3><div class="tw" id="cScore"></div></div>'
-  +'<div class="card"><h3>DCF valuation</h3><div class="ctl">'
+  +[['Revenue',F(c.rev,'b')],['Operating income',F(c.op,'b')],['Net income',F(c.ni,'b')],['Diluted EPS',c.eps==null?NA:'$'+c.eps.toFixed(2)],['Total assets',F(c.as,'b')],['Equity',F(c.eq,'b')],['Operating cash flow',F(c.ocf,'b')],['Diluted shares',c.sh0!=null?c.sh0.toFixed(0)+'M':(c.shE!=null?'~'+c.shE.toFixed(0)+'M (estimated)':NA)]].map(function(x){return'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl></div>'
+  +'<div class="card"><h3>Fundamental rating</h3><p class="small">A standardized assessment of business quality and valuation. It does not change with your custom weights.</p><div id="cRating"></div></div>'
+  +'<div class="card"><h3>Custom score breakdown</h3><p class="small">Built from the weights you set in the list view.</p><div class="tw" id="cScore"></div></div>'
+  +'<div class="card"><h3>DCF valuation (earnings-based)</h3><div class="ctl">'
   +'<div class="slider"><label for="cg1"><span id="cg1l">Growth, year 1</span><output id="cg1o"></output></label><input type="range" id="cg1" min="-5" max="40" step="0.5"></div>'
   +'<div class="slider"><label for="cr"><span>Discount rate</span><output id="cro"></output></label><input type="range" id="cr" min="6" max="14" step="0.25"></div>'
   +'<div class="slider"><label for="cgT"><span>Terminal growth</span><output id="cgTo"></output></label><input type="range" id="cgT" min="0" max="4" step="0.25"></div>'
@@ -561,13 +639,13 @@ function openCompany(c){
   $('cTy').oninput=function(e){setOv('ty',+e.target.value)};
   $('cSh').onchange=function(e){var v=parseFloat(e.target.value.replace(/,/g,''));ov[c.sym]=ov[c.sym]||{};if(v>0)ov[c.sym].sh=v;else delete ov[c.sym].sh;save();update()};
   $('cReset').onclick=function(){delete ov[c.sym];save();update()};
-  $('cPrice').onchange=function(e){var v=parseFloat(e.target.value.replace(/[$,]/g,''));if(v>0)userPrice[c.sym]=v;else delete userPrice[c.sym];rebuildPrice();save();update()};
+  $('cPrice').onchange=function(e){var v=parseFloat(e.target.value.replace(/[$,]/g,''));if(v>0)userPrice[c.sym]=v;else delete userPrice[c.sym];mergePrices();save();update()};
   if(!Object.keys(s).length)delete ov[c.sym];
 }
 function paintCompany(){
   var c=cur,i=c.i,d=D[i],p=pf(c),sr=1,sn=0;
   pass.forEach(function(j){if(C[j].sec===c.sec){sn++;if(S[j]>S[i])sr++}});
-  $('cBig').innerHTML='<b>'+S[i].toFixed(0)+'</b><span>'+(rankOf[i]?'Rank '+rankOf[i]+' of '+pass.length+'<br>#'+sr+' of '+sn+' in '+esc(c.sec):'Excluded by your screens')+(verdict(i)?'<br><b>'+verdict(i)+'</b>':'')+'</span>';
+  $('cBig').innerHTML='<b>'+S[i].toFixed(0)+'</b><span>Custom score<br>'+(rankOf[i]?'Rank '+rankOf[i]+' of '+pass.length+'<br>#'+sr+' of '+sn+' in '+esc(c.sec):'Excluded by your screens')+(R[i]!=null?'<br>Fundamental rating: '+(GR[i]?GR[i]+' ':'')+R[i].toFixed(0):'')+(verdict(i)?'<br><b>'+verdict(i)+'</b>':'')+'</span>';
   var h='<table><thead><tr><th>Measure</th><th>Value</th><th>Score (0–100)</th><th>Weight</th><th>Points</th></tr></thead><tbody>';
   act.forEach(function(m){
     var n=nval(m,i),f=nfill(m,i),w=W[m.k]/tot;
@@ -578,12 +656,20 @@ function paintCompany(){
   C.forEach(function(x,j){if(j===i)return;var s=0,n=0;pk.forEach(function(k){var b=N[k][j];if(b!=null){var a=N[k][i];s+=(a-b)*(a-b);n++}});if(n>=Math.max(4,pk.length-2))near.push([Math.sqrt(s/n),j])});
   near.sort(function(a,b){return a[0]-b[0]});
   $('cPeers').innerHTML='<table><thead><tr><th>Company</th><th>Sector</th><th>Score</th><th>Match</th></tr></thead><tbody>'+near.slice(0,6).map(function(n){var x=C[n[1]];return'<tr><td><a href="#'+x.id+'">'+esc(x.name)+'</a> <span class="small">'+esc(x.sym)+'</span></td><td>'+esc(x.sec)+'</td><td>'+S[n[1]].toFixed(0)+'</td><td>'+(100-n[0]).toFixed(0)+'</td></tr>'}).join('')+'</tbody></table>';
+  var rg=GR[i],rv=R[i],used=PIL.filter(function(p){return PWt[p.k]>0&&PS[p.k][i]!=null&&p.m.some(function(k){return isOn(MK[k])})}),uw=0;
+  used.forEach(function(p){uw+=PWt[p.k]});
+  var cf=CONF[i],cl=cf==null?'n/a':(cf>=.85?'High':cf>=.65?'Medium':'Low')+' ('+(cf*100).toFixed(0)+'%)';
+  $('cRating').innerHTML=rv==null?'<p class="small">Not enough data to rate this company.</p>':
+   '<div class="rate">'+(rg?'<span class="grade big g'+rg+'">'+rg+'</span>':'')+'<div><b>'+rv.toFixed(0)+'</b> / 100<div class="small">'+(RR[i]?'Rating rank '+RR[i]+' of '+pass.length+'. ':'Excluded by your screens, so no grade. ')+'Data confidence: '+cl+'</div></div></div>'
+   +'<div class="tw"><table><thead><tr><th>Pillar</th><th>Score</th><th>Share of rating</th></tr></thead><tbody>'
+   +PIL.map(function(p){var v=PS[p.k][i],on=used.indexOf(p)>=0;return'<tr><td>'+p.l+'</td><td>'+(v==null||!on?NA:'<span class="bar" style="width:'+(v*.8).toFixed(0)+'px"></span>'+v.toFixed(0))+'</td><td>'+(on?(PWt[p.k]/uw*100).toFixed(0)+'%':'<span class="small">not used</span>')+'</td></tr>'}).join('')+'</tbody></table></div>'
+   +(c.fin?'<p class="small">Banks, insurers and brokers: cash flow, leverage and asset turnover are not meaningful for them, so those measures are excluded instead of scored.</p>':'')+(FL[i].length?'<ul class="flags">'+FL[i].map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'<p class="small">No flags.</p>');
   var o=ov[c.sym]||{};
   $('cReset').hidden=!Object.keys(o).length;
   var g1=d?d.g1:(o.g1!=null?o.g1:0.05),alt=!!(d&&d.alt);
   $('cg1l').textContent=alt?'Revenue growth, year 1':'Growth, year 1';
   var noSh=c.sh0==null;$('cShW').hidden=!noSh;
-  if(noSh){$('cSh').placeholder='enter FY2027 diluted shares';$('cShl').textContent='Shares (millions): no FY2027 SEC diluted count available'}$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
+  if(noSh){$('cSh').placeholder=c.shE!=null?'~'+c.shE.toFixed(0)+' (estimated)':'enter share count';$('cShl').textContent=c.shE!=null?'Shares (millions): not reported, estimated from net income ÷ EPS':'Shares (millions): not reported'}$('cTmW').hidden=!alt;$('cTyW').hidden=!alt;
   if(alt){$('cTm').value=(d.mT*100).toFixed(0);$('cTmo').textContent=(d.mT*100).toFixed(0)+'%';$('cTy').value=d.ty;$('cTyo').textContent=d.ty+' yrs'}
   $('cg1').value=(g1*100).toFixed(1);$('cg1o').textContent=(g1*100).toFixed(1)+'%'+(o.g1==null?' (auto)':'');
   $('cr').value=p.r*100;$('cro').textContent=(p.r*100).toFixed(2)+'%';
@@ -593,6 +679,7 @@ function paintCompany(){
   var r='<div class="res"><div><span>Value per share</span><b>'+(d.ps==null?'n/a':'$'+d.ps.toFixed(2))+'</b></div><div><span>Equity value</span><b>'+fmtM(d.val)+'</b></div>'+(d.alt?'<div><span>Value / revenue</span><b>'+(d.val/c.rev).toFixed(1)+'x</b></div>':'<div><span>Fair P/E</span><b>'+d.fpe.toFixed(1)+'x</b></div>')
    +(pr&&d.ps?'<div><span>Upside vs. $'+pr.toFixed(2)+'</span><b class="'+(d.ps>=pr?'pos':'neg')+'">'+F(d.ps/pr-1,'u')+'</b></div><div><span>Market P/E</span><b>'+(mc&&c.ni>0?(mc/c.ni).toFixed(1)+'x':'n/a')+'</b></div>':'')+'</div>'
    +scenHTML(c,d,p,pr,mc)+'<p class="small">'+(d.val>0?'Terminal value is '+(d.pvTv/d.val*100).toFixed(0)+'% of the total. ':'Projected losses outweigh terminal value, so equity value is negative and value per share shows as $0. ')+(d.alt?'This company has negative net income, so it is valued on revenue: '+(d.mC!=null?'the starting margin follows operating cash flow ('+(d.mC*100).toFixed(1)+'% of revenue, capped at the target margin) instead of the accounting loss ('+(d.mN*100).toFixed(1)+'%), because non-cash charges can overstate cash burn, and ':'')+'net margin moves from '+(d.m0*100).toFixed(1)+'% to '+(d.mT*100).toFixed(1)+'% over '+d.ty+' years, and loss years count as cash burn. Dilution and debt are not modelled.':'Starting ROE '+(d.roe0*100).toFixed(1)+'% fading to '+(d.roeT*100).toFixed(1)+'%.')+(c.eq<=0&&!d.alt?' Equity is negative, so a 30% starting ROE is assumed.':'')+'</p>'
+   +(c.ocf!=null&&!c.fin?'<p class="small">Cross-check: the model year-1 cash to equity is '+fmtM(d.rows[0].f)+' against reported operating cash flow of '+fmtM(c.ocf)+'. Operating cash flow is before capital spending, so it is normally higher. A very large gap suggests the model is conservative for this company.</p>':'')
    +'<div class="tw"><table><thead><tr><th>Year</th><th>'+(d.alt?'Revenue growth':'Growth')+'</th><th>'+(d.alt?'Net margin':'ROE')+'</th><th>Net income</th><th>Reinvested</th><th>Free cash to equity</th><th>Present value</th></tr></thead><tbody>'
    +d.rows.map(function(x){return'<tr><td>'+x.t+'</td><td>'+(x.g*100).toFixed(1)+'%</td><td>'+((d.alt?x.m:x.roe)*100).toFixed(1)+'%</td><td>'+fmtM(x.ni)+'</td><td>'+(x.rr*100).toFixed(0)+'%</td><td>'+fmtM(x.f)+'</td><td>'+fmtM(x.pv)+'</td></tr>'}).join('')
    +'<tr><td>Terminal</td><td>'+(p.gT*100).toFixed(1)+'%</td><td>'+((d.alt?d.mT:d.roeT)*100).toFixed(1)+'%</td><td></td><td></td><td></td><td>'+fmtM(d.pvTv)+'</td></tr></tbody></table></div>';
