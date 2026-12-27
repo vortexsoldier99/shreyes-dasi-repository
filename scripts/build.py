@@ -69,6 +69,15 @@ def make_fundamentals() -> tuple[list[list[Any]], str]:
             number(source.get("EPS Diluted")),
             fye, cik
         ])
+    # SanDisk completed an 8-for-1 forward split effective November 20, 2026.
+    # The upstream fundamentals CSV still reports its July 2026 diluted shares
+    # and EPS on the pre-split basis; adjust both to keep per-share data aligned.
+    for row in rows:
+        if row[0] == "SNDK" and row[11] and row[11] < "2026-11-20":
+            if row[9] is not None:
+                row[9] = round(row[9] * 8, 1)
+            if row[10] is not None:
+                row[10] = round(row[10] / 8, 2)
     rows.sort(key=lambda r: r[0])
     validate(rows)
     dates = [r[11] for r in rows if r[11]]
